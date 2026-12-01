@@ -1,7 +1,3 @@
-//
-// Created by noahh on 01/12/2026.
-//
-
 #include "graph.h"
 void AddNodeAndUpdateEdges() {
 
@@ -30,7 +26,7 @@ Graph* CopyGraph(Graph* originalGraph) {
     memcpy(newGraph->nodes, originalGraph->nodes, sizeof(Node) * originalGraph->nodeCount);
     memcpy(newGraph->edges, originalGraph->edges, sizeof(Edge) * originalGraph->edgeCount);
     memcpy(newGraph->paths, originalGraph->paths, sizeof(Path) * originalGraph->pathCount);
-    //TODO: Relink the nodes and edges with pointers
+    //TODO: Relink the nodes and edges with pointers - (Noah laver den her senere 1/12/2026)
     return newGraph;
 }
 
@@ -49,8 +45,6 @@ Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double 
 bool IsGraphStronglyConnected(Graph* graph) {
     return false;
 }
-
-//TODO: Finish function that cleanly frees all allocated memory
 
 /**
  * Frees a Graph, includes nodes array and edges array
@@ -87,13 +81,12 @@ int FreeGraph(Graph* graph) {
         free(path->nodes);
     }
 
-
     //freeing the arrays with the edges etc. themselves
     free(graph->edges);
     free(graph->nodes);
     free(graph->paths);
 
-    //lastry freeing the graph itself
+    //lastly freeing the graph itself
     free(graph);
 
     return 0;

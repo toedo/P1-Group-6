@@ -107,5 +107,6 @@ Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double 
 bool IsGraphStronglyConnected(Graph* graph);
 
 int FreeGraph(Graph* graph);
+Graph* CopyGraph(Graph* originalGraph);
 
 #endif //CPROJ_GRAPH_H
