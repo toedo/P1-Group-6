@@ -43,4 +43,10 @@ heapEntry pop(minHeap *heap);
 int initHeap(minHeap *heap, int capacity);
 void heapEntrySwap(heapEntry *a, heapEntry *b);
 
+//Creates new subsets of Nodes* and Edges* that are inside a square
+//it also "links" the new arrays
+Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double lat1, double lat2);
+//After, for example, trimming a graph, it should be checked if the graph is strongly connected
+bool IsGraphStronglyConnected(Graph* graph);
+
 #endif
