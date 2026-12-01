@@ -10,7 +10,9 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph);
 Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 
 //Implementation of the chinese postman problem
-Path ChinesePostman(Node* startNode, Node* nodes, Edge* edges);
+//We do not necessarily know the end node, if its a eulerian circuit the start- and end node are identical.
+//It could also just be a complete random node somewhere
+Path ChinesePostman(Node* startNode, Graph* graph);
 
 //Find path allows us to interface between several different node to node pathfinding algorithms more easily
 Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* startNode, Node* endNode, Node* nodeArray, int nodeCount));
@@ -40,5 +42,11 @@ heapEntry pop(minHeap *heap);
 //Function returns -1 if memory allocation for the heap failed
 int initHeap(minHeap *heap, int capacity);
 void heapEntrySwap(heapEntry *a, heapEntry *b);
+
+//Creates new subsets of Nodes* and Edges* that are inside a square
+//it also "links" the new arrays
+Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double lat1, double lat2);
+//After, for example, trimming a graph, it should be checked if the graph is strongly connected
+bool IsGraphStronglyConnected(Graph* graph);
 
 #endif
