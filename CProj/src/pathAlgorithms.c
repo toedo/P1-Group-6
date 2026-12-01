@@ -23,13 +23,22 @@ int initHeap(minHeap *heap, int capacity) //Initializes heap
 
 }
 
-void push(minHeap *heap, double dist, Node* node) //Push new entry into heap to pop later
+void heapEntrySwap(heapEntry *a, heapEntry *b) {
+    heapEntry tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+
+int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to pop later
 {
     if (heap->size == heap->capacity) {
-        printf("heap full mghhh so full\n");
-        return;
+        int newCap = heap->capacity * 2;
+        heapEntry *tmp = realloc(heap->entry, newCap * sizeof(heap->entry));
+        if (tmp == NULL) {return -1;}
+        heap->entry = tmp;
+        heap->capacity = newCap;
     }
-    heap->size++;
     int i = heap->size++;
     heap->entry[i].dist = dist;
     heap->entry[i].node = node;
@@ -38,7 +47,8 @@ void push(minHeap *heap, double dist, Node* node) //Push new entry into heap to 
         heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]);
         i = parent(i);
     }
-//TODO: let function reallocate memory to expand heap capacity
+    return 0;
+
 }
 
 void siftdown(minHeap *heap, int i) {
@@ -63,12 +73,89 @@ heapEntry pop(minHeap *heap)
     return top;
 }
 
-void heapEntrySwap(heapEntry *a, heapEntry *b) {
-    heapEntry tmp = *a;
-    *a = *b;
-    *b = tmp;
+
+void relax(minHeap *heap, double *dist, int *pred, bool *marked, Node *u, Edge *e) {
+    int v = e->toNodeID;
+    if (marked[v] == true){ return;}
+
+    double newDist = dist[u->nodeID] + e->lengthM;
+    if (newDist < dist[v]) {
+        dist[v] = newDist;
+        pred[v] = u->nodeID;
+        push(heap, newDist, e->toNode);
+    }
 }
 
+
+
+
+/*If this tries to use array indicies
+ *without using the graph struct
+ *(which stores the size of the nodes array and the size of the edges array)
+ *this is going to cause problems
+ *(most likely out-of-bounds memory read errors)
+*/
+Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph) //TODO: Stop if at endNode, return Path
+{
+    int nodeCount = graph->nodeCount;
+
+    minHeap heap;
+    int heapCapacity = nodeCount;
+    if (initHeap(&heap, heapCapacity) != 0)//Initializes heap
+    {
+        printf("Heap initialization failed");
+        return NULL;
+    }
+
+    //Array for each vertex (node)
+    //Stores the shortest route between start vertex d[s] and d[v]
+    //initial value is infinity
+    double *dist = malloc(nodeCount * sizeof(double));
+    //boolean array u[], checks to see if each vertex is marked
+    //initially all are unmarked (false)
+    bool *marked = malloc(nodeCount * sizeof(bool));
+    int *pred = malloc(nodeCount * sizeof(int)); //Array of predecessor vertices
+
+
+    for (int i = 0; i < nodeCount; i++) {
+        marked[i] = false;
+        dist[i] = INFINITY;
+        pred[i] = -1;
+    }
+    dist[startNode->nodeID] = 0;
+    push(&heap, 0, startNode);
+    while (heap.size > 0)
+    {
+        heapEntry cur = pop(&heap);
+        int u = cur.node->nodeID;
+
+        if (marked[u] == true){continue;}
+        marked[u] = true;
+
+        if (cur.node == endNode){break;}
+
+        for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) {
+            Edge *curEdge = cur.node->outgoingEdges[i];
+            relax(&heap,dist, pred,marked,cur.node,curEdge);
+        }
+    }
+
+    free(dist);
+    free(pred);
+    free(marked);
+    free(heap.entry);
+}
+
+double heuristic (Node* currentNode, Node* endNode)
+{
+    //Not added yet for A star
+    return 0;
+}
+
+Path *AStar(Node* startNode, Node* endNode, Graph* graph)
+{
+
+}
 
 //A helper function for Dijkstra and AStar pathfinding
 Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* startNode, Node* endNode, Node* nodeArray, int nodeCount))
@@ -88,74 +175,3 @@ Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* s
 
 }
 
-/*If this tries to use array indicies
- *without using the graph struct
- *(which stores the size of the nodes array and the size of the edges array)
- *this is going to cause problems
- *(most likely out-of-bounds memory read errors)
-*/
-Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
-{
-    int nodeCount = graph->nodeCount;
-
-    minHeap heap;
-    int heapCapacity = nodeCount;
-    if (initHeap(&heap, heapCapacity) != 0)//Initializes heap
-    {
-        printf("Heap initialization failed");
-    }
-
-    //Array for each vertex (node)
-    //Stores the shortest route between start vertex d[s] and d[v]
-    //initial value is infinity
-    int *dist = malloc(nodeCount * sizeof(int));
-    //boolean array u[], checks to see if each vertex is marked
-    //initially all are unmarked (false)
-    bool *marked = malloc(nodeCount * sizeof(bool));
-    int *pred = malloc(nodeCount * sizeof(int)); //Array of predecessor vertices
-
-
-    for (int i = 0; i < nodeCount; i++) {
-        marked[i] = false;
-        dist[i] = INFINITY;
-        pred[i] = -1;
-    }
-    dist[startNode->nodeID] = 0;
-
-    while (heap.size > 0) //CHANGE LATER!! DOESNT WORK LIKE THIS I DONT THINK!!
-    {
-        heapEntry cur = pop(&heap);
-        int u = cur.node->nodeID;
-
-        if (marked[u] == true){continue;}
-        marked[u] = true;
-
-        if (cur.node == endNode){break;}
-
-        for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) {
-
-        }
-    }
-
-    free(dist);
-    free(pred);
-    free(marked);
-}
-
-double heuristic (Node* currentNode, Node* endNode)
-{
-    //Not added yet for A star
-    return 0;
-}
-
-Path *AStar(Node* startNode, Node* endNode, Graph* graph)
-{
-
-}
-
-
-//TODO: Vertex relaxation helper function
-
-void relax(minHeap *heap, int *dist, int *pred, bool *marked, Node *u, Edge *e) {
-
-}

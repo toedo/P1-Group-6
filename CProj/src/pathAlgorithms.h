@@ -34,7 +34,7 @@ int leftChild(int i);
 int parent(int i);
 
 //Function returns -1 if memory allocation for the heap entry failed
-void push(minHeap *heap, double dist, Node* node);
+int push(minHeap *heap, double dist, Node* node);
 //The function removes and then returns the minimum heap entry, so that the algorithm can access the node and its priority(distance)
 heapEntry pop(minHeap *heap);
 //Function returns -1 if memory allocation for the heap failed
