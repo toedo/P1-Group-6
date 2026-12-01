@@ -2,7 +2,7 @@
 void AddNodeAndUpdateEdges() {
 
 }
-
+//TODO: Fix
 Graph* CopyGraph(Graph* originalGraph) {
     //Allocating new arrays / structs
     Graph* newGraph = calloc(1, sizeof(Graph));
@@ -12,8 +12,7 @@ Graph* CopyGraph(Graph* originalGraph) {
     //Making sure they were allocated correctly
     if (newNodes == NULL || newEdges == NULL || newPaths == NULL) {
         printf("Failed to allocate memory for new graph");
-        //free failed graph
-        FreeGraph(newGraph);
+        exit(EXIT_FAILURE);
     }
     //Copying over all the data
     newGraph->nodeCount = originalGraph->nodeCount;
@@ -47,9 +46,12 @@ Graph* CopyGraph(Graph* originalGraph) {
         //and find the new pointers using the array ids
         for (int j = 0; j < newNode->amountOfOutgoingEdges; j++) {
             //TODO: Continue writing this
-            if (referenceNode->outgoingEdges[j] != NULL) {
-                newNode->outgoingEdges[j] = &newGraph->edges[referenceNode->outgoingEdges[j]->edgeID];
+            if (referenceNode->outgoingEdges[j] == NULL) {
+                break;
             }
+            //TODO: FIX
+            //This is wrong it needs to be *appended* to the already existing outgoingEdges
+            newNode->outgoingEdges[j] = &newGraph->edges[referenceNode->outgoingEdges[j]->edgeID];
 
         }
 
