@@ -74,11 +74,11 @@ typedef struct edge {
  */
 typedef struct graph {
     //References to nodes, edges and path arrays
-    int edgeCount;
-    Edge* edges; //Array pointer
-
     int nodeCount;
     Node* nodes; //Array pointer
+
+    int edgeCount;
+    Edge* edges; //Array pointer
 
     int pathCount;
     Path* paths; //Array pointer
@@ -105,5 +105,7 @@ typedef struct path {
 Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double lat1, double lat2);
 //After, for example, trimming a graph, it should be checked if the graph is strongly connected
 bool IsGraphStronglyConnected(Graph* graph);
+
+int FreeGraph(Graph* graph);
 
 #endif //CPROJ_GRAPH_H
