@@ -44,20 +44,6 @@ Graph* CopyGraph(Graph* originalGraph) {
         //The array ids for the various stuff should basically
         //be transferred one-to-one so I can just use the old array ids
         //and find the new pointers using the array ids
-        for (int j = 0; j < newNode->amountOfOutgoingEdges; j++) {
-            //TODO: Continue writing this
-            if (referenceNode->outgoingEdges[j] == NULL) {
-                break;
-            }
-            //TODO: FIX
-            //This is wrong it needs to be *appended* to the already existing outgoingEdges
-            newNode->outgoingEdges[j] = &newGraph->edges[referenceNode->outgoingEdges[j]->edgeID];
-
-        }
-
-        for (int j = 0; j < newNode->amountOfIncomingEdges; j++) {
-
-        }
 
     }
     for (int i = 0; i < newGraph->edgeCount; i++) {
