@@ -6,5 +6,5 @@ tmp
 
 aalborg.osm
 
-.vscode/
-.idea/
+.vscode/*
+.idea/*
