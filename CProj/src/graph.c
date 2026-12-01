@@ -4,17 +4,18 @@ void AddNodeAndUpdateEdges() {
 }
 
 Graph* CopyGraph(Graph* originalGraph) {
+    //Allocating new arrays / structs
     Graph* newGraph = calloc(1, sizeof(Graph));
     Node* newNodes = calloc(originalGraph->nodeCount,sizeof(Node));
     Edge* newEdges = calloc(originalGraph->edgeCount,sizeof(Edge));
     Path* newPaths = calloc(originalGraph->pathCount,sizeof(Path));
-
+    //Making sure they were allocated correctly
     if (newNodes == NULL || newEdges == NULL || newPaths == NULL) {
         printf("Failed to allocate memory for new graph");
         //free failed graph
         FreeGraph(newGraph);
     }
-
+    //Copying over all the data
     newGraph->nodeCount = originalGraph->nodeCount;
     newGraph->edgeCount = originalGraph->edgeCount;
     newGraph->pathCount = originalGraph->pathCount;
@@ -26,7 +27,32 @@ Graph* CopyGraph(Graph* originalGraph) {
     memcpy(newGraph->nodes, originalGraph->nodes, sizeof(Node) * originalGraph->nodeCount);
     memcpy(newGraph->edges, originalGraph->edges, sizeof(Edge) * originalGraph->edgeCount);
     memcpy(newGraph->paths, originalGraph->paths, sizeof(Path) * originalGraph->pathCount);
+
     //TODO: Relink the nodes and edges with pointers - (Noah laver den her senere 1/12/2026)
+    //This should NOT depend on csv_importer or similar, as this would restrict large parts
+    //of the program to relying on this, it would instead be preferable to find a better solution
+    
+    //Overwriting the incorrect pointers in newGraph that go to originalGraph data
+    //With correct pointers to other elements in newGraph
+    for (int i = 0; i < newGraph->nodeCount; i++) {
+        Node* newNode = &newNodes[i];
+        Node* referenceNode = &originalGraph->nodes[i];
+
+        newNode->outgoingEdges = calloc(newNode->amountOfOutgoingEdges, sizeof(Edge));
+        newNode->incomingEdges = calloc(newNode->amountOfIncomingEdges, sizeof(Edge));
+        //NULL pointer checks
+
+    }
+    for (int i = 0; i < newGraph->edgeCount; i++) {
+        Edge* edge = &newEdges[i];
+        edge->fromNode = NULL;
+        edge->toNode = NULL;
+        edge->roadName = NULL;
+        edge->roadType = NULL;
+        edge->linestringGeometry = NULL;
+        edge->OSMEdgeID = NULL;
+    }
+
     return newGraph;
 }
 
