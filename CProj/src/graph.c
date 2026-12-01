@@ -31,7 +31,7 @@ Graph* CopyGraph(Graph* originalGraph) {
     //TODO: Relink the nodes and edges with pointers - (Noah laver den her senere 1/12/2026)
     //This should NOT depend on csv_importer or similar, as this would restrict large parts
     //of the program to relying on this, it would instead be preferable to find a better solution
-    
+
     //Overwriting the incorrect pointers in newGraph that go to originalGraph data
     //With correct pointers to other elements in newGraph
     for (int i = 0; i < newGraph->nodeCount; i++) {
@@ -41,6 +41,21 @@ Graph* CopyGraph(Graph* originalGraph) {
         newNode->outgoingEdges = calloc(newNode->amountOfOutgoingEdges, sizeof(Edge));
         newNode->incomingEdges = calloc(newNode->amountOfIncomingEdges, sizeof(Edge));
         //NULL pointer checks
+
+        //The array ids for the various stuff should basically
+        //be transferred one-to-one so I can just use the old array ids
+        //and find the new pointers using the array ids
+        for (int j = 0; j < newNode->amountOfOutgoingEdges; j++) {
+            //TODO: Continue writing this
+            if (referenceNode->outgoingEdges[j] != NULL) {
+                newNode->outgoingEdges[j] = &newGraph->edges[referenceNode->outgoingEdges[j]->edgeID];
+            }
+
+        }
+
+        for (int j = 0; j < newNode->amountOfIncomingEdges; j++) {
+
+        }
 
     }
     for (int i = 0; i < newGraph->edgeCount; i++) {
