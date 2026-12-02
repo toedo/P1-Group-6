@@ -124,6 +124,7 @@ Graph* CopyGraph(const Graph* originalGraph) {
 
 //Maybe this could be done using a function pointer to a function that just returns true-false?
 //This would also make it very easy to make various versions
+//DOES NOT PRESERVE PATHS
 Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, double lat1, double lat2) {
     //We don't make changes to the original
     //instead it depends on the implementation
