@@ -103,12 +103,15 @@ typedef struct path {
 int LinkNodesAndEdgesByLinearID(Graph* graph);
 int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
 int AppendIncomingEdgeToNode(Edge* edge, Node* node);
+int RecalculateLinearID(Graph* graph);
 
-//After, for example, trimming a graph, it should be checked if the graph is strongly connected
+
 int FreeGraph(Graph* graph);
 Graph* CopyGraph(const Graph* originalGraph);
+
 //Creates new subsets of Nodes* and Edges* that are inside a square
 //it also "links" the new arrays
 Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, double lat1, double lat2);
+//After, for example, trimming a graph, it should be checked if the graph is strongly connected
 bool IsGraphStronglyConnected(Graph* graph);
 #endif //CPROJ_GRAPH_H

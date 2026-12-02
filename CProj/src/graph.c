@@ -122,6 +122,8 @@ Graph* CopyGraph(const Graph* originalGraph) {
     return newGraph;
 }
 
+//Maybe this could be done using a function pointer to a function that just returns true-false?
+//This would also make it very easy to make various versions
 Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, double lat1, double lat2) {
     //We don't make changes to the original
     //instead it depends on the implementation
@@ -130,13 +132,14 @@ Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, d
 
     //For each node in the new graph, check if said node is inside the defined bounds
 
-    //Then update the associated ID to that node, this should be 0-indexed
-    //For each edge connecting to that node, update the associated
-    return NULL;
-}
+    //For each edge, check if both it's to-node and from-node are inside the defined bounds
 
-bool IsGraphStronglyConnected(Graph* graph) {
-    return false;
+
+
+    //Then update the associated ID to that node, this should be 0-indexed
+    //For each edge connecting to that node, update the associated pointers and ids etc
+    RecalculateLinearID(newGraph); //I was something along the lines of this function
+    return NULL;
 }
 
 /**
