@@ -131,6 +131,8 @@ Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, d
     //if the graph needs freeing or not
     Graph* newGraph = CopyGraph(originalGraph);
 
+    //Delete paths from newGraph
+
     //For each node in the new graph, check if said node is inside the defined bounds
 
     //For each edge, check if both it's to-node and from-node are inside the defined bounds
