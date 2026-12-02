@@ -122,7 +122,7 @@ Graph* CopyGraph(const Graph* originalGraph) {
     return newGraph;
 }
 
-Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double lat1, double lat2) {
+Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, double lat1, double lat2) {
     //We don't make changes to the original
     //instead it depends on the implementation
     //if the graph needs freeing or not
