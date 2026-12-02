@@ -107,6 +107,7 @@ Graph* TrimGraphByLonLat(Graph* originalGraph, double lon1, double lon2, double 
 bool IsGraphStronglyConnected(Graph* graph);
 
 int FreeGraph(Graph* graph);
-Graph* CopyGraph(Graph* originalGraph);
-
+Graph* CopyGraph(const Graph* originalGraph);
+Edge* FindCopiedEdge(const Graph* originalGraph, Graph* newGraph, const Edge* originalEdge);
+Node* FindCopiedNode(const Graph* originalGraph, Graph* newGraph, const Node* originalNode);
 #endif //CPROJ_GRAPH_H
