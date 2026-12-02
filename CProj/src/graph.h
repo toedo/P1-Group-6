@@ -108,6 +108,4 @@ bool IsGraphStronglyConnected(Graph* graph);
 
 int FreeGraph(Graph* graph);
 Graph* CopyGraph(const Graph* originalGraph);
-Edge* FindCopiedEdge(const Graph* originalGraph, Graph* newGraph, const Edge* originalEdge);
-Node* FindCopiedNode(const Graph* originalGraph, Graph* newGraph, const Node* originalNode);
 #endif //CPROJ_GRAPH_H

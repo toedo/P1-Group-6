@@ -91,20 +91,34 @@ Graph* CopyGraph(const Graph* originalGraph) {
     //
     //And then it is time for the path data to be copied over
     //
-    for (int i = 0; i < newGraph->pathCount; i++) {
-        Path* path = &newPaths[i];
-        path->associatedGraph = newGraph;
+    //First removing old copied pointers, to prevent accidentally messing up the original graph
+    for (int i = 0; i < originalGraph->pathCount; i++) {
+        newGraph->paths[i].edges = NULL;
+        newGraph->paths[i].nodes = NULL;
+    }
 
-        for (int j = 0; j <path->edgesTraversed; j++) {
+    //TODO: Probably some error checking in the path copying part
+    for (int i = 0; i < originalGraph->pathCount; i++) {
+        Path* originalPath = &originalGraph->paths[i];
+        Path* newPath = &newGraph->paths[i];
+        newPath->associatedGraph = newGraph;
 
+        //Updating all the edge pointers for the new path
+        newPath->edges = calloc(originalPath->edgesTraversed,sizeof(*newPath->edges));
+        //check for null
+        for (int j = 0; j < originalPath->edgesTraversed; j++) {
+            newPath->edges[j] = &newGraph->edges[originalPath->edges[j]->edgeID];
         }
 
-        for (int j = 0; j < path->nodesTraversed; j++) {
-            
+        //Updating all the edge pointers for the new path
+        newPath->nodes = calloc(originalPath->nodesTraversed,sizeof(*newPath->nodes));
+        for (int j = 0; j < originalPath->nodesTraversed; j++) {
+            newPath->nodes[j] = &newGraph->nodes[originalPath->nodes[j]->nodeID];
         }
 
     }
 
+    //Now everything (nodes, edges, paths) should have been copied properly, and pointers should have been updated
     return newGraph;
 }
 
@@ -169,33 +183,4 @@ int FreeGraph(Graph* graph) {
     free(graph);
 
     return 0;
-}
-
-//Helper function for CopyGraph to help find copy errors
-Edge* FindCopiedEdge(const Graph* originalGraph, Graph* newGraph, const Edge* originalEdge) {
-    if (originalEdge == NULL) {
-        return NULL;
-    }
-
-    for (int i = 0; i < originalGraph->edgeCount; i++) {
-        if (originalEdge == &originalGraph->edges[i]) {
-            return &newGraph->edges[i];
-        }
-    }
-
-    return NULL;
-}
-
-Node* FindCopiedNode(const Graph* originalGraph, Graph* newGraph, const Node* originalNode) {
-    if (originalNode == NULL) {
-        return NULL;
-    }
-
-    for (int i = 0; i < originalGraph->nodeCount; i++) {
-        if (originalNode == &originalGraph->nodes[i]) {
-            return &newGraph->nodes[i];
-        }
-    }
-
-    return NULL;
 }
