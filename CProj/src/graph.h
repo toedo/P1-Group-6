@@ -100,6 +100,9 @@ typedef struct path {
     Node** nodes;
 } Path;
 
+int LinkNodesAndEdgesByLinearID(Graph* graph);
+int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
+int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 
 //After, for example, trimming a graph, it should be checked if the graph is strongly connected
 int FreeGraph(Graph* graph);

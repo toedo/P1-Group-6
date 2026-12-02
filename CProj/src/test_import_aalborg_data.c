@@ -45,7 +45,7 @@ int main (int argc, char *argv[])
     //Do something with data in memory
     //It MIGHT just be time to try and link nodes and edges
     printf("Attempting to connect nodes and edges together using CSVID!\n");
-    int linkResult = LinkNodesAndEdgesByCSVID(aalborgGraph);
+    int linkResult = LinkNodesAndEdgesByLinearID(aalborgGraph);
     printf("LinkNodesAndEdgesByCSVID(aalborgGraph) gave the following result: %d\n",linkResult);
 
     //free all the memory

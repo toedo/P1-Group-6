@@ -5,9 +5,6 @@
 
 void LoadNodesFromCSVToGraph(FILE* nodesCSV, Graph* graph);
 void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph);
-int LinkNodesAndEdgesByCSVID(Graph* graph);
-int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
-int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 void OpenCSVsFromPath(FILE** nodesCSV, const char *nodesCSVPath, FILE** edgeCSV, const char *edgeCSVPath);
 
 #endif // CSV_IMPORTER_H

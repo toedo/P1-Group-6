@@ -184,3 +184,105 @@ int FreeGraph(Graph* graph) {
 
     return 0;
 }
+
+//TODO: Some king of system that murders a fucked up edge? Or maybe just brick the whole brogram if theres an error
+/**
+ * Assumes edgeID is equivalent to array index, assumes nodeID is equivalent to array index.
+ * Because that's the way it is in the data we are working from.
+ * Creates pointers between corresponding associated notes and edges
+ * @param graph
+ * @return returns 0 on success, otherwise an error has occurred
+ */
+int LinkNodesAndEdgesByLinearID(Graph* graph) {
+    int retVal = 0;
+    //loop over edges array
+    for (int i = 0; i < graph->edgeCount; i++) {
+        Edge* edge = &graph->edges[i];
+        //Checks that the fromNodeID and the toNodeID are both valid indexes
+        if (edge->fromNodeID < 0 || edge->fromNodeID >= graph->nodeCount
+            || edge->toNodeID < 0 || edge->toNodeID >= graph->nodeCount) {
+            retVal = -1;
+            printf("Error: fromNodeID or toNodeID missing! Skipped adding edge.\n");
+            continue;
+        }
+        //Since both of these indexes exist, both of the corresponding nodes have pointers added at once
+        //This prevents any kind of "hanging chad" where an edge only has one of the proper pointers
+        //For example if a graph was trimmed down and happened to "cut" between two connected nodes
+        edge->fromNode = &graph->nodes[edge->fromNodeID];
+        edge->toNode = &graph->nodes[edge->toNodeID];
+        //Now the fromNode should have the current edge added to its outgoingEdges
+        if (AppendOutgoingEdgeToNode(edge, edge->fromNode) != 0) {
+            printf("Error: Failed to connect outgoing edge to start node.\n");
+            retVal = -1;
+            continue;
+        }
+        //And the toNode should have the current edge added to its incomingEdges
+        if (AppendIncomingEdgeToNode(edge, edge->toNode) != 0) {
+            //If the previous append operation succeeded, but the current one failed
+            //Undo the previous append operation and skip the rest of this edge
+            printf("Error: Failed to connect incoming edge to destination node.\n");
+            edge->fromNode->amountOfOutgoingEdges--;
+            retVal = -1;
+            continue;
+        }
+
+        //reverse edge pointers
+        if (!edge->isOneway) {
+            if (edge->reverseEdgeID < 0 || edge->reverseEdgeID >= graph->edgeCount) {
+                retVal = -1;
+                continue;
+            }
+            edge->reverseEdge = &graph->edges[edge->reverseEdgeID];
+        }
+    }
+
+    return retVal;
+}
+
+/**
+ * Helper function that creates pointers between an edge that starts at a node
+ * Returns 0 on success, -1 for an error
+ * @param edge outgoing edge
+ * @param node start node
+ * @return returns 0 on success
+ */
+int AppendOutgoingEdgeToNode(Edge* edge, Node* node) {
+    //Temporary values are used to prevent overwriting existing memory in case of a realloc failure.
+    int newCount = node->amountOfOutgoingEdges + 1;
+    Edge** temp = realloc(node->outgoingEdges,sizeof(Edge*)*newCount);
+    if (temp == NULL) {
+        printf("Memory allocation failed");
+        return -1;
+    }
+
+    //Adds the outgoing edge to the node
+    temp[newCount-1] = edge;
+    node->outgoingEdges = temp;
+    node->amountOfOutgoingEdges = newCount;
+
+    return 0;
+}
+
+/**
+ * Helper function that creates pointers between an edge that ends at a node
+ * Returns 0 on success, -1 for an error
+ * @param edge incoming edge
+ * @param node end node
+ * @return returns 0 on success
+ */
+int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
+    //Temporary values are used to prevent overwriting existing memory in case of a realloc failure.
+    int newCount = node->amountOfIncomingEdges + 1;
+    Edge** temp = realloc(node->incomingEdges,sizeof(*node->incomingEdges)*newCount);
+    if (temp == NULL) {
+        printf("Memory allocation failed");
+        return -1;
+    }
+
+    //Adds the incoming edge to the node
+    temp[newCount-1] = edge;
+    node->incomingEdges = temp;
+    node->amountOfIncomingEdges = newCount;
+
+    return 0;
+}
