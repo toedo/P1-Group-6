@@ -1,5 +1,6 @@
 //import_aalborg_data.c is linked to csv_importer.c in Cmake
 #include "csv_importer.h"
+#include "graph.h"
 
 int main (int argc, char *argv[])
 {
@@ -44,9 +45,9 @@ int main (int argc, char *argv[])
     printf("Successfully closed the two csv files\n");
     //Do something with data in memory
     //It MIGHT just be time to try and link nodes and edges
-    printf("Attempting to connect nodes and edges together using CSVID!\n");
+    printf("Attempting to connect nodes and edges together using nodeID and edgeID in linear order!\n");
     int linkResult = LinkNodesAndEdgesByLinearID(aalborgGraph);
-    printf("LinkNodesAndEdgesByCSVID(aalborgGraph) gave the following result: %d\n",linkResult);
+    printf("LinkNodesAndEdgesByLinearID(aalborgGraph) gave the following result: %d\n",linkResult);
 
     //free all the memory
     printf("Attempting to free aalborgGraph\n");

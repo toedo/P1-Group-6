@@ -141,7 +141,7 @@ Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lat1, d
 
     //Then update the associated ID to that node, this should be 0-indexed
     //For each edge connecting to that node, update the associated pointers and ids etc
-    RecalculateLinearID(newGraph); //I was something along the lines of this function
+    //RecalculateLinearID(newGraph); //I was something along the lines of this function
     return NULL;
 }
 
