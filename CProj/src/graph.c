@@ -78,11 +78,12 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         memcpy(&trimmedEdges[numberOfTrimmedEdges-1], edge, sizeof(Edge));
     }
 
-
-
-    //Then update the associated ID to that node, this should be 0-indexed
-    //For each edge connecting to that node, update the associated pointers and ids etc
-    //RecalculateLinearID(newGraph); //I was something along the lines of this function
+    //Then update the associated nodeID for each node to be its array index, this should be 0-indexed
+    //update each edge accordingly (this is going to be one expensive operation T_T)
+    //TODO: Implement RecalculateLinearID
+    //int RecalculateLinearID(Graph* graph)
+    //For each edge connecting to that node, update the associated pointers and ids etc.
+    //int LinkNodesAndEdgesByLinearID(Graph* graph)
     return NULL;
 }
 
@@ -182,7 +183,7 @@ Graph* CopyGraph(const Graph* originalGraph) {
         newGraph->paths[i].nodes = NULL;
     }
 
-    //TODO: Probably some error checking in the path copying part
+    //TODO: Maybe some error checking in the path copying part?
     for (int i = 0; i < originalGraph->pathCount; i++) {
         Path* originalPath = &originalGraph->paths[i];
         Path* newPath = &newGraph->paths[i];
@@ -206,7 +207,6 @@ Graph* CopyGraph(const Graph* originalGraph) {
     //Now everything (nodes, edges, paths) should have been copied properly, and pointers should have been updated
     return newGraph;
 }
-
 
 /**
  * Frees a Graph, includes nodes array and edges array
