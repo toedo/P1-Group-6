@@ -54,6 +54,3 @@ dkms.conf
 .idea
 cmake-build*
 build/
-
-!vendored/
-!vendored/raylib/
