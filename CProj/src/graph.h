@@ -9,13 +9,19 @@ typedef struct node Node;
 typedef struct edge Edge;
 typedef struct graph Graph;
 typedef struct path Path;
+typedef struct coordinateShapeStruct Shape;
+typedef struct coordinateStruct Coordinate;
+
+typedef struct coordinateStruct {
+    double longitude;
+    double latitude;
+} Coordinate;
 
 //A Single Node, must be allocated with calloc
 typedef struct node {
     int nodeID;
     //Position data in lon/lat
-    double longitude;
-    double latitude;
+    Coordinate coords;
     //UTM Zone 32 - meter data. Is good for calculating the distance in meters between two nodes
     //Can be used for heuristics or distance estimation.
     double UTMx_m;
@@ -99,6 +105,11 @@ typedef struct path {
     int nodesTraversed;
     Node** nodes;
 } Path;
+
+typedef struct coordinateShapeStruct {
+    int numberOfCoordinates;
+    Coordinate** coordinates;
+} Shape;
 
 int LinkNodesAndEdgesByLinearID(Graph* graph);
 int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
