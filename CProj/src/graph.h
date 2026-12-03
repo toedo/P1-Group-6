@@ -120,5 +120,4 @@ Graph* CopyGraph(const Graph* originalGraph);
 Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lon2, double lat1, double lat2);
 //After, for example, trimming a graph, it should be checked if the graph is strongly connected
 bool IsGraphStronglyConnected(Graph* graph);
-bool JustPutTheBulletRightThereMate(Node* node, float size);
 #endif //CPROJ_GRAPH_H

@@ -299,7 +299,3 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
 
     return 0;
 }
-
-bool JustPutTheBulletRightThereMate(Node* node, float size) {
-    return CheckCollisionPointCircle(node->coords,node->coords,size);
-}
