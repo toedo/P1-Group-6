@@ -1,5 +1,8 @@
 #include "graph.h"
 
+
+
+
 //TODO: Fix
 Graph* CopyGraph(const Graph* originalGraph) {
     //Allocating new arrays / structs
@@ -295,4 +298,8 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
     node->amountOfIncomingEdges = newCount;
 
     return 0;
+}
+
+bool JustPutTheBulletRightThereMate(Node* node, float size) {
+    return CheckCollisionPointCircle(node->coords,node->coords,size);
 }

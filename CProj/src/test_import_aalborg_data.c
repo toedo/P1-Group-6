@@ -49,6 +49,15 @@ int main (int argc, char *argv[])
     int linkResult = LinkNodesAndEdgesByLinearID(aalborgGraph);
     printf("LinkNodesAndEdgesByLinearID(aalborgGraph) gave the following result: %d\n",linkResult);
 
+    //testing raylib to see if it can detect if a node is inside a circle
+    printf("Aww piss mate\n");
+    if (JustPutTheBulletRightThereMate(&aalborgGraph->nodes[0], 0.1)) {
+        printf("Aww hell ya mate!\n");
+    } else {
+        printf("FCUK\n");
+    }
+
+
     //free all the memory
     printf("Attempting to free aalborgGraph\n");
     int freeResult = FreeGraph(aalborgGraph);

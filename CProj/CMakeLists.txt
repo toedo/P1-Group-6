@@ -22,6 +22,6 @@ add_library(MyProject STATIC
 target_include_directories(MyProject PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-
 # Link Raylib to your library
 target_link_libraries(MyProject PUBLIC raylib)
+
