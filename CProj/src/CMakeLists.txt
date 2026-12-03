@@ -1,13 +1,43 @@
-add_library(csv_importer csv_importer.c)
-add_library(pathAlgorithms pathAlgorithms.c)
+# Make the src directory available for header files
+set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Graph library
 add_library(graph graph.c)
 
+target_include_directories(graph PUBLIC
+        ${SRC_DIR}
+)
 
-target_include_directories(csv_importer PUBLIC csv_importer.h)
-target_include_directories(pathAlgorithms PUBLIC pathAlgorithms.h)
-target_include_directories(graph PUBLIC graph.h)
+target_link_libraries(graph PUBLIC raylib)
 
-add_executable(import_aalborg_data test_import_aalborg_data.c)
-target_link_libraries(import_aalborg_data csv_importer
+
+# CSV importer library
+add_library(csv_importer csv_importer.c)
+
+target_include_directories(csv_importer PUBLIC
+        ${SRC_DIR}
+)
+
+target_link_libraries(csv_importer PUBLIC graph)
+
+
+# Path algorithms library
+add_library(pathAlgorithms pathAlgorithms.c)
+
+target_include_directories(pathAlgorithms PUBLIC
+        ${SRC_DIR}
+)
+
+target_link_libraries(pathAlgorithms PUBLIC graph)
+
+
+# Main executable
+add_executable(import_aalborg_data
+        test_import_aalborg_data.c
+)
+
+target_link_libraries(import_aalborg_data PRIVATE
+        csv_importer
         graph
-        pathAlgorithms)
+        pathAlgorithms
+)
