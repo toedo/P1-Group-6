@@ -57,7 +57,26 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         }
     }
     //For each edge, check if both it's to-node and from-node are inside the defined bounds
-    //TODO: Do the thing for the edges
+    for (int i = 0; i < newGraph->edgeCount; i++) {
+        Edge* edge = &newGraph->edges[i];
+        //checking if the nodes were added to the array of nodes that were inside the shape
+        int toNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes, edge->toNodeID);
+        int fromNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes, edge->fromNodeID);
+        if (toNodeIndex == -1 || fromNodeIndex == -1) {
+            continue; //Skips to next iteration since the to-node or from-node wasn't found
+        }
+        //Loop will only reach here if both the to-node and the from-node is present
+        //Copies edge into the array of edges inside the shape
+        int tempCount = numberOfTrimmedEdges++;
+        Edge* temp = realloc(trimmedEdges, sizeof(Edge) * tempCount);
+        if (temp == NULL) {
+            printf("Memory allocation failed");
+            exit(EXIT_FAILURE);
+        }
+        trimmedEdges = temp;
+        numberOfTrimmedEdges = tempCount;
+        memcpy(&trimmedEdges[numberOfTrimmedEdges-1], edge, sizeof(Edge));
+    }
 
 
 
@@ -338,11 +357,11 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
 //Assumed an array of nodes ordered by nodeID
 int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
 {
-    // While there are still nodes left to be search through
+    // While there are still nodes left to be searched through
     while (left <= right)
     {
 
-        // calculating mid point
+        // calculating midpoint
         int mid = left + (right - left) / 2;
 
         // Check if we found the target node ID
