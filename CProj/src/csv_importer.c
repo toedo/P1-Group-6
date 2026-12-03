@@ -25,7 +25,7 @@ void LoadNodesFromCSVToGraph(FILE* nodesCSV, Graph* graph) {
 
     int i = 0;
     //node_id,lon,lat,x_m,y_m,osm_node_id
-    while (6 == fscanf(nodesCSV, "%d,%lf,%lf,%lf,%lf,%d", &node->nodeID, &node->coords.longitude, &node->coords.latitude, &node->UTMx_m, &node->UTMy_m, &node->OSMNodeID)) {
+    while (6 == fscanf(nodesCSV, "%d,%f,%f,%lf,%lf,%d", &node->nodeID, &node->coords.x, &node->coords.y, &node->UTMx_m, &node->UTMy_m, &node->OSMNodeID)) {
         if (i<graph->nodeCount) {
             //while not exceeding the size of Node* nodes, overwrite
             memcpy(&graph->nodes[i],node,sizeof(Node));

@@ -4,24 +4,19 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include "raylib.h"
 
 typedef struct node Node;
 typedef struct edge Edge;
 typedef struct graph Graph;
 typedef struct path Path;
 typedef struct coordinateShapeStruct Shape;
-typedef struct coordinateStruct Coordinate;
-
-typedef struct coordinateStruct {
-    double longitude;
-    double latitude;
-} Coordinate;
 
 //A Single Node, must be allocated with calloc
 typedef struct node {
     int nodeID;
     //Position data in lon/lat
-    Coordinate coords;
+    Vector2 coords;
     //UTM Zone 32 - meter data. Is good for calculating the distance in meters between two nodes
     //Can be used for heuristics or distance estimation.
     double UTMx_m;
@@ -108,7 +103,7 @@ typedef struct path {
 
 typedef struct coordinateShapeStruct {
     int numberOfCoordinates;
-    Coordinate** coordinates;
+    Vector2** coordinatesArray;
 } Shape;
 
 int LinkNodesAndEdgesByLinearID(Graph* graph);

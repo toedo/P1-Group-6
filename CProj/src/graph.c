@@ -1,5 +1,4 @@
 #include "graph.h"
-#include "raylib.h"
 
 //TODO: Fix
 Graph* CopyGraph(const Graph* originalGraph) {
