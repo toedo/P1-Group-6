@@ -1,9 +1,41 @@
 #include "graph.h"
 
 
+//TODO: Noah ordner resten af den her - (3. December 2026)
+Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount) {
+    //We don't make changes to the original
+    //instead it depends on the implementation
+    //if the graph needs freeing or not
+    Graph* newGraph = CopyGraph(originalGraph);
+
+    //Delete paths from newGraph
+    for (int i = 0; i < newGraph->pathCount; i++) {
+        Path* path = &newGraph->paths[i];
+        free(path->edges);
+        free(path->nodes);
+    }
+    free(newGraph->paths);
+
+    //allocating space for the trimmed nodes and edges
+    Node* trimmedNodes = calloc(originalGraph->nodeCount,sizeof(Node));
+    Edge* trimmedEdges = calloc(originalGraph->edgeCount,sizeof(Edge));
+
+    //deleting the adjacency arrays, as these will break
+    //when the nodes and edges are moved into the new arrays
+
+    //For each node in the new graph, check if said node is inside the defined bounds
+    //CheckCollisionPointPoly(Vector2 point, const Vector2 *points, int pointCount)
+    //For each edge, check if both it's to-node and from-node are inside the defined bounds
 
 
-//TODO: Fix
+
+
+    //Then update the associated ID to that node, this should be 0-indexed
+    //For each edge connecting to that node, update the associated pointers and ids etc
+    //RecalculateLinearID(newGraph); //I was something along the lines of this function
+    return NULL;
+}
+
 Graph* CopyGraph(const Graph* originalGraph) {
     //Allocating new arrays / structs
     Graph* newGraph = calloc(1, sizeof(Graph));
@@ -125,32 +157,6 @@ Graph* CopyGraph(const Graph* originalGraph) {
     return newGraph;
 }
 
-//Maybe this could be done using a function pointer to a function that just returns true-false?
-//This would also make it very easy to make various versions
-//DOES NOT PRESERVE PATHS
-Graph* TrimGraphByLonLat(const Graph* originalGraph, double lon1, double lat1, double lon2, double lat2) {
-    //We don't make changes to the original
-    //instead it depends on the implementation
-    //if the graph needs freeing or not
-    Graph* newGraph = CopyGraph(originalGraph);
-
-    //Delete paths from newGraph
-
-    //For each node in the new graph, check if said node is inside the defined bounds
-
-    //For each edge, check if both it's to-node and from-node are inside the defined bounds
-
-
-
-    //Then update the associated ID to that node, this should be 0-indexed
-    //For each edge connecting to that node, update the associated pointers and ids etc
-    //RecalculateLinearID(newGraph); //I was something along the lines of this function
-    return NULL;
-}
-
-bool IsNodeInsideSquare(Node* node, double lon1, double lat1, double lon2, double lat2) {
-
-}
 
 /**
  * Frees a Graph, includes nodes array and edges array
@@ -198,7 +204,6 @@ int FreeGraph(Graph* graph) {
     return 0;
 }
 
-//TODO: Some king of system that murders a fucked up edge? Or maybe just brick the whole brogram if theres an error
 /**
  * Assumes edgeID is equivalent to array index, assumes nodeID is equivalent to array index.
  * Because that's the way it is in the data we are working from.
