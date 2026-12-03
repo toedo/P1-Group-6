@@ -116,6 +116,7 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 //it also "links" the new arrays
 //PATHS ARE NOT PRESERVED
 Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount);
+int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
 
 int RecalculateLinearID(Graph* graph);
 #endif //CPROJ_GRAPH_H

@@ -16,17 +16,48 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
     }
     free(newGraph->paths);
 
-    //allocating space for the trimmed nodes and edges
-    Node* trimmedNodes = calloc(originalGraph->nodeCount,sizeof(Node));
-    Edge* trimmedEdges = calloc(originalGraph->edgeCount,sizeof(Edge));
-
     //deleting the adjacency arrays, as these will break
     //when the nodes and edges are moved into the new arrays
+    for (int i = 0; i < newGraph->nodeCount; i++) {
+        Node* node = &newGraph->nodes[i];
+        free(node->outgoingEdges);
+        free(node->incomingEdges);
+    }
+
+    //Setting all the pointers in the edges to null
+    //As these will otherwise break when the edges are moved into the new arrays
+    for (int i = 0; i < newGraph->edgeCount; i++) {
+        Edge* edge = &newGraph->edges[i];
+        edge->reverseEdge = NULL;
+        edge->fromNode = NULL;
+        edge->toNode = NULL;
+    }
+
+    //allocating space for the trimmed nodes and edges
+    int numberOfTrimmedNodes = 0;
+    Node* trimmedNodes = NULL;
+    int numberOfTrimmedEdges = 0;
+    Edge* trimmedEdges = NULL;
+
 
     //For each node in the new graph, check if said node is inside the defined bounds
-    //CheckCollisionPointPoly(Vector2 point, const Vector2 *points, int pointCount)
+    for (int i = 0; i < newGraph->nodeCount; i++) {
+        Node* node = &newGraph->nodes[i];
+        bool isInSideShape = CheckCollisionPointPoly(node->coords, points, pointCount);
+        if (isInSideShape) {
+            int tempCount = numberOfTrimmedNodes++;
+            Node* temp = realloc(trimmedNodes, sizeof(Node) * tempCount);
+            if (temp == NULL) {
+                printf("Memory allocation failed");
+                exit(EXIT_FAILURE);
+            }
+            trimmedNodes = temp;
+            numberOfTrimmedNodes = tempCount;
+            memcpy(&trimmedNodes[numberOfTrimmedNodes-1], node, sizeof(Node));
+        }
+    }
     //For each edge, check if both it's to-node and from-node are inside the defined bounds
-
+    //TODO: Do the thing for the edges
 
 
 
@@ -303,4 +334,38 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
     node->amountOfIncomingEdges = newCount;
 
     return 0;
+}
+//Assumed an array of nodes ordered by nodeID
+int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
+{
+    // While there are still nodes left to be search through
+    while (left <= right)
+    {
+
+        // calculating mid point
+        int mid = left + (right - left) / 2;
+
+        // Check if we found the target node ID
+        if (nodes[mid].nodeID == targetNodeID)
+        {
+            return mid;
+        }
+
+        // If targetNodeID greater than nodes[mid].nodeID
+        // ignore left half (the smaller half)
+        if (nodes[mid].nodeID < targetNodeID)
+        {
+            left = mid + 1;
+        }
+
+        // If targetNodeID is smaller than or equal to nodes[mid].nodeID,
+        // ignore right half (the bigger half)
+        else
+        {
+            right = mid - 1;
+        }
+    }
+
+    // If we reach here, then element was not present
+    return -1;
 }
