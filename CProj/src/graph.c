@@ -80,11 +80,34 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
 
     //Then update the associated nodeID for each node to be its array index, this should be 0-indexed
     //update each edge accordingly (this is going to be one expensive operation T_T)
-    //TODO: Implement RecalculateLinearID
-    //int RecalculateLinearID(Graph* graph)
+    RecalculateLinearID(newGraph);
     //For each edge connecting to that node, update the associated pointers and ids etc.
-    //int LinkNodesAndEdgesByLinearID(Graph* graph)
-    return NULL;
+    LinkNodesAndEdgesByLinearID(newGraph);
+    return newGraph;
+}
+
+//requires nodes array to be sorted by nodeID
+void RecalculateLinearID(Graph* graph) {
+    //For each node in the graph...
+    for (int i = 0; i < graph->nodeCount; i++) {
+        Node* node = &graph->nodes[i];
+
+        //for each of the matching edges',
+        //update toNodeID and fromNodeID
+        //to the current array index of the current node (0, 1.. nodeCount)
+        for (int j = 0; j < graph->edgeCount; j++) {
+            Edge* edge = &graph->edges[j];
+            if (edge->fromNodeID == node->nodeID) {
+                edge->fromNodeID = i;
+            }
+            if (edge->toNodeID == node->nodeID) {
+                edge->toNodeID = i;
+            }
+        }
+        //then lastly update the own node's nodeID
+        //to the current array index
+        node->nodeID = i;
+    }
 }
 
 Graph* CopyGraph(const Graph* originalGraph) {
