@@ -1,5 +1,6 @@
 #include "graph.h"
 
+//TODO: Just rewrite the whole function man
 /**
  * Creates a new graph, that is a subset of originalGraph, which is inside a polygon
  * defined by an array of raylib Vector2 points. Then returns this new graph.
@@ -11,10 +12,23 @@
  * @return Returns a graph where all the nodes are inside the polygon defined by the points array.
  */
 Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount) {
+
+    // Validate input
+    if (originalGraph == NULL || points == NULL || pointCount < 3) {
+        printf("Invalid arguments supplied to TrimGraphByPolygon\n");
+        exit(EXIT_FAILURE);
+    }
     //We don't make changes to the original
     //instead it depends on the implementation
     //if the graph needs freeing or not
     Graph* newGraph = CopyGraph(originalGraph);
+    if (newGraph == NULL) {
+        printf("Failed to allocate memory for new graph");
+        exit(EXIT_FAILURE);
+    }
+    // Store the original counts before replacing the arrays
+    int originalNodeCount = newGraph->nodeCount;
+    int originalEdgeCount = newGraph->edgeCount;
 
     //Delete paths from newGraph
     for (int i = 0; i < newGraph->pathCount; i++) {
@@ -23,13 +37,24 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         free(path->nodes);
     }
     free(newGraph->paths);
+    newGraph->paths = NULL;
+    newGraph->pathCount = 0;
 
     //deleting the adjacency arrays, as these will break
     //when the nodes and edges are moved into the new arrays
+
+    //Deleting Node adjacency arrays
     for (int i = 0; i < newGraph->nodeCount; i++) {
         Node* node = &newGraph->nodes[i];
+
         free(node->outgoingEdges);
         free(node->incomingEdges);
+
+        node->outgoingEdges = NULL;
+        node->incomingEdges = NULL;
+
+        node->amountOfOutgoingEdges = 0;
+        node->amountOfIncomingEdges = 0;
     }
 
     //Setting all the pointers in the edges to null
@@ -46,51 +71,213 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
     Node* trimmedNodes = NULL;
     int numberOfTrimmedEdges = 0;
     Edge* trimmedEdges = NULL;
+    //oldToNewEdgeIndex maps an edge's old arrays index to its new arrays index
+    // value of -1 means the edge was trimmed
+    int* oldToNewEdgeIndex = NULL;
+
+    if (originalEdgeCount > 0) {
+        oldToNewEdgeIndex = malloc(
+            sizeof(*oldToNewEdgeIndex) * originalEdgeCount
+        );
+
+        if (oldToNewEdgeIndex == NULL) {
+            printf("Failed to allocate edge index mapping\n");
+            exit(EXIT_FAILURE);
+        }
+
+        for (int i = 0; i < originalEdgeCount; i++) {
+            oldToNewEdgeIndex[i] = -1;
+        }
+    }
 
 
     //For each node in the new graph, check if said node is inside the defined bounds
     for (int i = 0; i < newGraph->nodeCount; i++) {
         Node* node = &newGraph->nodes[i];
         bool isInSideShape = CheckCollisionPointPoly(node->coords, points, pointCount);
-        if (isInSideShape) {
-            int tempCount = numberOfTrimmedNodes++;
-            Node* temp = realloc(trimmedNodes, sizeof(Node) * tempCount);
-            if (temp == NULL) {
-                printf("Memory allocation failed");
-                exit(EXIT_FAILURE);
-            }
-            trimmedNodes = temp;
-            numberOfTrimmedNodes = tempCount;
-            memcpy(&trimmedNodes[numberOfTrimmedNodes-1], node, sizeof(Node));
+        if (!isInSideShape) {
+            continue;
         }
+        // Calculate the new array size
+        int newIndex = numberOfTrimmedNodes;
+        int newCount = newIndex + 1;
+
+        // Allocate space for the additional node
+        Node* temp = realloc(trimmedNodes,sizeof(*trimmedNodes) * newCount);
+
+        if (temp == NULL) {
+            printf("Failed to allocate trimmed nodes\n");
+            exit(EXIT_FAILURE);
+        }
+
+        trimmedNodes = temp;
+
+        // Copy the node data
+        trimmedNodes[newIndex] = *node;
+
+        // Reset adjacency pointers because they will be rebuilt later
+        trimmedNodes[newIndex].outgoingEdges = NULL;
+        trimmedNodes[newIndex].incomingEdges = NULL;
+
+        trimmedNodes[newIndex].amountOfOutgoingEdges = 0;
+        trimmedNodes[newIndex].amountOfIncomingEdges = 0;
+
+        // Update the count only after successful insertion
+        numberOfTrimmedNodes = newCount;
     }
+
+
     //For each edge, check if both it's to-node and from-node are inside the defined bounds
     for (int i = 0; i < newGraph->edgeCount; i++) {
         Edge* edge = &newGraph->edges[i];
+        int toNodeIndex = -1;
+        int fromNodeIndex = -1;
+
+        //If there are no nodes just skip it, skip everything.
+        if (numberOfTrimmedNodes == 0) {
+            continue;
+        }
         //checking if the nodes were added to the array of nodes that were inside the shape
-        int toNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes, edge->toNodeID);
-        int fromNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes, edge->fromNodeID);
+        //Finding both node array indexes
+        toNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes-1, edge->toNodeID);
+        fromNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes-1, edge->fromNodeID);
+
         if (toNodeIndex == -1 || fromNodeIndex == -1) {
             continue; //Skips to next iteration since the to-node or from-node wasn't found
         }
         //Loop will only reach here if both the to-node and the from-node is present
         //Copies edge into the array of edges inside the shape
-        int tempCount = numberOfTrimmedEdges++;
-        Edge* temp = realloc(trimmedEdges, sizeof(Edge) * tempCount);
+        int newIndex = numberOfTrimmedEdges;
+        int newCount = newIndex + 1;
+
+        Edge* temp = realloc(trimmedEdges, sizeof(Edge) * newCount);
         if (temp == NULL) {
-            printf("Memory allocation failed");
+            printf("Memory allocation failed\n");
             exit(EXIT_FAILURE);
         }
+
         trimmedEdges = temp;
-        numberOfTrimmedEdges = tempCount;
-        memcpy(&trimmedEdges[numberOfTrimmedEdges-1], edge, sizeof(Edge));
+        trimmedEdges[newIndex] = *edge;
+
+        //The endpoint IDs must now refer to positions in the trimmed node array.
+        trimmedEdges[newIndex].fromNodeID = fromNodeIndex;
+        trimmedEdges[newIndex].toNodeID = toNodeIndex;
+
+        // The edge's new ID is its new array index
+        trimmedEdges[newIndex].edgeID = newIndex;
+
+        // These pointers will be rebuilt later
+        trimmedEdges[newIndex].fromNode = NULL;
+        trimmedEdges[newIndex].toNode = NULL;
+        trimmedEdges[newIndex].reverseEdge = NULL;
+
+        // Remember where this edge ended up
+        oldToNewEdgeIndex[i] = newIndex;
+
+        // Update the count
+        numberOfTrimmedEdges = newCount;
     }
 
-    //Then update the associated nodeID for each node to be its array index, this should be 0-indexed
-    //update each edge accordingly (this is going to be one expensive operation T_T)
-    RecalculateLinearID(newGraph);
-    //For each edge connecting to that node, update the associated pointers and ids etc.
-    LinkNodesAndEdgesByLinearID(newGraph);
+    //All the edges inside the shape have now been found.
+    //So we can translate old reverseEdgeIDs now
+    //into the new array indexes.
+
+    //Recalculating reverse edge IDs
+    for (int i = 0; i < originalEdgeCount; i++) {
+        int newIndex = oldToNewEdgeIndex[i];
+
+        // Skip edges that were not retained
+        if (newIndex == -1) {
+            continue;
+        }
+
+        Edge* originalEdge = &newGraph->edges[i];
+        Edge* trimmedEdge = &trimmedEdges[newIndex];
+
+        // One-way edges do not need reverse edge pointers
+        if (trimmedEdge->isOneway) {
+            trimmedEdge->reverseEdge = NULL;
+            trimmedEdge->reverseEdgeID = -1;
+            continue;
+        }
+
+        int oldReverseID = originalEdge->reverseEdgeID;
+        //The original graph assumes reverseEdgeID corresponds to the original edge array index
+        //Here we are just verifying that the reverse edge exists and was retained properly
+        //(As far as I know reverse Edges should ALWAYS be retained, this is just a precaution in case something bad happened)
+        if (oldReverseID < 0 || oldReverseID >= originalEdgeCount || oldToNewEdgeIndex[oldReverseID] == -1) {
+            printf("Error: A retained edge has no retained reverse edge\n");
+            exit(EXIT_FAILURE);
+        }
+        // Assign the new reverse edge ID
+        trimmedEdge->reverseEdgeID = oldToNewEdgeIndex[oldReverseID];
+    }
+
+    //Recalculating  node IDs
+    //Since the order of nodes was preserved, we can just set their id to their array index!
+    for (int i = 0; i < numberOfTrimmedNodes; i++) {
+        trimmedNodes[i].nodeID = i;
+    }
+
+
+    //String ownership and freeing discarded edges
+    //The preserved edges got moved into trimmedEdges, including their string pointers,
+    //ownership should move with it, so for completely discarded edges everything should be freed
+    //But for copied over (trimmed) edges, only the old edge structs, but not their associated string pointers
+    //should be freed
+    for (int i = 0; i < originalEdgeCount; i++) {
+
+        if (oldToNewEdgeIndex[i] != -1) {
+            continue;
+        }
+
+        Edge* edge = &newGraph->edges[i];
+
+        free(edge->roadName);
+        free(edge->roadType);
+        free(edge->linestringGeometry);
+        free(edge->OSMEdgeID);
+    }
+    //Now we move all of these new arrays etc. into our proper new graph and free the old data!
+    free(newGraph->nodes);
+    free(newGraph->edges);
+
+    newGraph->nodes = trimmedNodes;
+    newGraph->edges = trimmedEdges;
+
+    newGraph->nodeCount = numberOfTrimmedNodes;
+    newGraph->edgeCount = numberOfTrimmedEdges;
+
+    // The graph now owns these arrays
+    trimmedNodes = NULL;
+    trimmedEdges = NULL;
+
+    // The mapping is no longer needed
+    free(oldToNewEdgeIndex);
+    oldToNewEdgeIndex = NULL;
+
+    //Todo:
+    // Rebuild all node and edge pointers
+
+    /*
+     * This should fix the following:
+     *
+     * Edge fromNode pointers
+     * Edge toNode pointers
+     * Edge reverseEdge pointers
+     *
+     * Node outgoingEdges arrays
+     * Node incomingEdges arrays
+     */
+
+    if (LinkNodesAndEdgesByLinearID(newGraph) != 0) {
+
+        printf("Failed to rebuild node and edge relationships\n");
+
+        FreeGraph(newGraph);
+        exit(EXIT_FAILURE);
+    }
+
     return newGraph;
 }
 
@@ -124,6 +311,7 @@ void RecalculateLinearID(Graph* graph) {
     }
 }
 
+//TODO: Make CoyGraph handle zero-sized allocation (like an empty graph or whatever)
 /**
  * Makes a copy of the original graph, setting up pointers and arrays for everything.
  * Nothing in the new graph points back at the original graph.
