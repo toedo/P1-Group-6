@@ -31,12 +31,23 @@ target_include_directories(pathAlgorithms PUBLIC
 target_link_libraries(pathAlgorithms PUBLIC graph)
 
 
-# Main executable
+# Integration test for importing
 add_executable(import_aalborg_data
         test_import_aalborg_data.c
 )
 
 target_link_libraries(import_aalborg_data PRIVATE
+        csv_importer
+        graph
+        pathAlgorithms
+)
+
+# Integration test for trimming and pathfinding
+add_executable(cassiopeia
+        test_trim_and_path_cassiopeia.c
+)
+
+target_link_libraries(cassiopeia PRIVATE
         csv_importer
         graph
         pathAlgorithms
