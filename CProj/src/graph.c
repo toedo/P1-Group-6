@@ -1,7 +1,15 @@
 #include "graph.h"
 
-
-//TODO: Noah ordner resten af den her - (3. December 2026)
+/**
+ * Creates a new graph, that is a subset of originalGraph, which is inside a polygon
+ * defined by an array of raylib Vector2 points. Then returns this new graph.
+ *
+ * PATHS ARE NOT PRESERVED.
+ * @param originalGraph The input graph where the return graph is initially copied from.
+ * @param points Array pointer to an array of raylib Vector2 points.
+ * @param pointCount The number of Vector2 points.
+ * @return Returns a graph where all the nodes are inside the polygon defined by the points array.
+ */
 Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount) {
     //We don't make changes to the original
     //instead it depends on the implementation
@@ -86,7 +94,13 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
     return newGraph;
 }
 
-//requires nodes array to be sorted by nodeID
+/**
+ * Requires nodes array to be sorted by nodeID.
+ * Iterates over the nodes array, updating the toNodeID and fromNodeID
+ * for matching edges to the current node, setting them to the array index of the node.
+ * Then recalculating nodeID to be the array index.
+ * @param graph
+ */
 void RecalculateLinearID(Graph* graph) {
     //For each node in the graph...
     for (int i = 0; i < graph->nodeCount; i++) {
@@ -110,6 +124,13 @@ void RecalculateLinearID(Graph* graph) {
     }
 }
 
+/**
+ * Makes a copy of the original graph, setting up pointers and arrays for everything.
+ * Nothing in the new graph points back at the original graph.
+ * (Otherwise memory could accidentally be freed twice, and ownership would be a nightmare)
+ * @param originalGraph
+ * @return Returns a pointer to an independent copy of the original Graph.
+ */
 Graph* CopyGraph(const Graph* originalGraph) {
     //Allocating new arrays / structs
     Graph* newGraph = calloc(1, sizeof(Graph));
@@ -377,13 +398,20 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
 
     return 0;
 }
-//Assumed an array of nodes ordered by nodeID
+
+/**
+ * Binary search through a nodes array sorted by nodeID (where each ID should be unique).
+ * @param nodes Array of nodes sorted by nodeID with no nodes having the same ID.
+ * @param left Should usually be 0, lowest array index being searched in nodes.
+ * @param right Should usually be nodesCount, highest array index being check in nodes.
+ * @param targetNodeID The nodeID being search for.
+ * @return Returns the array index of the first node found to have the targeted NodeID.
+ */
 int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
 {
     // While there are still nodes left to be searched through
     while (left <= right)
     {
-
         // calculating midpoint
         int mid = left + (right - left) / 2;
 

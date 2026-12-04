@@ -46,8 +46,7 @@ typedef struct edge {
     double travelTimeS;
     //Aalborg municipality road service class priority (1-4)
     int serviceClassPriority;
-    //TODO: Double check what route number in the csv actually is
-    //Bus route number, if there is an associated bus route?
+    //Bus route number, if there is an associated bus route (-1 as default value)
     int routeNumber;
 
     //pointer to road name string
@@ -67,7 +66,6 @@ typedef struct edge {
 
 } Edge;
 
-//TODO: Finish graph struct
 
 /**
  * The graph struct containing references to the nodes and edges
@@ -108,15 +106,12 @@ typedef struct coordinateShapeStruct {
 
 int FreeGraph(Graph* graph);
 Graph* CopyGraph(const Graph* originalGraph);
+
 int LinkNodesAndEdgesByLinearID(Graph* graph);
 int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
 int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 
-//Creates new subsets of Nodes* and Edges* that are inside a polygon
-//it also "links" the new arrays
-//PATHS ARE NOT PRESERVED
 Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount);
 int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
-
 void RecalculateLinearID(Graph* graph);
 #endif //CPROJ_GRAPH_H
