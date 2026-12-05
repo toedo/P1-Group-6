@@ -3,24 +3,29 @@ This project is by P1-Group-6 from Dat-26 at Aalborg University.
 The purpose of this project is to make an algorithm that can optimize the path taken by a snow plow and road salting vehicle in Aalborg Municipality, to optimze resource use.
 
 ## Description
-(More in-depth technical descriptions)
+The primary algorithm powering the program is an implementation of a directed Dijkstras algorithm, which finds the shortest route to every other node/vertex from a source node, usually until an end condition is reached.
+This algorithms has been implemented as... 
+
+(TODO: Write)
 
 ## Quickstart Guide
-This project relies on several programming languages and dependencies to optimize data-fetching and visualization, while the core algorithm is written in C.
+This project is developed in the C programming language, where everything from the data-handling, the algorithms as well as the visualiazation is handled using C.
 
 ### Dependencies
-The data used relies on OpenStreetMap (OSM) data and libraries used to import and perform operations on this data, to get street data for the area in which the route-optimization is desired. Here the following libraries are automatically downloaded by a bash scripts when fetching the data from GEOFABRIK.DE:
-- Protozero (https://github.com/mapbox/protozero)
-- LibOsmium (https://github.com/osmcode/libosmium)
-- Osmium (https://github.com/osmcode/osmium-tool.git)
-
-The dependencies for these libraries should be downloaded prior to running the data import script. The dependencies can be located using the above links.
+The data used relies on a collection of OpenStreetMap (OSM) data along with data from Aalborg Municipality provided to our project group by our supervisor, as the data fetching was outside the project scope.
+Furthermore our project also relies on functionality from Raylib for some minor data processing as well as eventual visualizations of the graphs / paths.
+Raylib is implemented as a git submodule. The Raylib source code can be found at their github page:
+- https://github.com/raysan5/raylib
 
 ### Installing
-It is recommended to use WSL if running this project on a Windows 10/11 system. It has been tested with Ubuntu 26.04 LTS.
+To download and run the project, simply clone the reposity to your local machine, for example by using GitHub Desktop or manual git commands:
+```git clone https://github.com/toedo/P1-Group-6```
+And then compile and run the project with your method of choice. Our project group primarily did this using Clion, which is free to download here:
+- https://www.jetbrains.com/clion/download/
 
-To run this locally, copy the repo locally.
-Then install the required dependencies.
-Run the import-OSM bash script to import the map data.
-Then the algorithm can be run on the area defined by the import-OSM script by running (insert final finale name).c.
-Then to visualize this... (TBD)
+Occasionally git / GitHub Desktop can struggle with downloading Submodules properly (In this case Raylib). Here, manual intervention, such as using the following commands, is usually enough:
+
+```git submodule add https://github.com/raysan5/raylib```
+
+```git submodule update --init --recursive```
+
