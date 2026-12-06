@@ -35,10 +35,10 @@ int main (int argc, char *argv[]) {
      * This is the part where we trim
      * (This is the part where we trims it)
      */
-    Vector2 point0 = (Vector2){57.0225985592961, 9.956098867146762};
-    Vector2 point1 = (Vector2){57.02168357591078, 10.00721121717937};
-    Vector2 point2 = (Vector2){57.00395132741809, 10.006370726330475};
-    Vector2 point3 = (Vector2){56.99945972286572, 9.952841965093862};
+    Vector2 point0 = (Vector2){9.956098867146762,57.0225985592961};
+    Vector2 point1 = (Vector2){10.00721121717937,57.02168357591078};
+    Vector2 point2 = (Vector2){10.006370726330475,57.00395132741809};
+    Vector2 point3 = (Vector2){9.952841965093862,56.99945972286572};
     Vector2* shape = calloc(4, sizeof(Vector2));
     shape[0] = point0;
     shape[1] = point1;
@@ -52,5 +52,33 @@ int main (int argc, char *argv[]) {
 
 
     printf("Using our Dijkstra algorithm\n");
+    Node* startNode = &cassiopeiaGraph->nodes[0];
+    Node* endNode = &cassiopeiaGraph->nodes[cassiopeiaGraph->nodeCount-1];
+
+    //This part here is basically the same as it is in test_dijkstra.c
+    Path* path = Dijkstras(startNode, endNode, cassiopeiaGraph);
+
+    if (path == NULL) {
+        printf("Dijkstra failed to find a path!\n");
+        FreeGraph(cassiopeiaGraph);
+        exit(EXIT_FAILURE);
+    }
+
+    //Printing the resulting path
+    printf("Path found:\n");
+    for (int i = 0; i < path->nodesTraversed; i++) {
+        printf("%d", path->nodes[i]->nodeID);
+
+        if (i < path->nodesTraversed - 1) {
+            printf(" -> ");
+        }
+    }
+
+    double totalDistance = 0;
+    for (int i = 0; i < path->edgesTraversed; i++) {
+        totalDistance += path->edges[i]->lengthM;
+    }
+
+    printf("\nTotal distance: %.2f meters\n", totalDistance);
 
 }
