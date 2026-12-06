@@ -26,6 +26,14 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         printf("Failed to allocate memory for new graph");
         exit(EXIT_FAILURE);
     }
+    printf("TGBP: Original vs copied graph: \n");
+    printf("Original graph: %d nodes, %d edges\n",
+    originalGraph->nodeCount, originalGraph->edgeCount);
+
+    printf("Copied graph:   %d nodes, %d edges\n",
+        newGraph->nodeCount, newGraph->edgeCount);
+
+
     // Store the original counts before replacing the arrays
     int originalNodeCount = newGraph->nodeCount;
     int originalEdgeCount = newGraph->edgeCount;
