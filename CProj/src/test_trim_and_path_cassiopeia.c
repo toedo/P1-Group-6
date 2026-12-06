@@ -1,3 +1,5 @@
+#include <math.h>
+
 #include "csv_importer.h"
 #include "graph.h"
 #include "pathAlgorithms.h"
@@ -49,6 +51,7 @@ int main (int argc, char *argv[]) {
     printf("Trimmed aalborg graph down to (hopefully) the area around Cassiopeia\n");
     printf("Here's some data about cassiopeiaGraph:\n");
     printf("Node count: %d, Edge Count: %d\n",cassiopeiaGraph->nodeCount, cassiopeiaGraph->edgeCount);
+    FreeGraph(aalborgGraph);
 
 
     printf("Using our Dijkstra algorithm\n");
@@ -65,5 +68,47 @@ int main (int argc, char *argv[]) {
     PrintPathToConsole(path);
     double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
+
+    //TODO: Here would be a really cool place to use raylib
+    //
+    //Calculating the geographic midpoint for all the nodes and using this as a reference to draw all the nodes from
+    double UTMx_mMean = 0;
+    double UTMy_mMean = 0;
+    for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
+        UTMx_mMean += cassiopeiaGraph->nodes[i].UTMx_m;
+        UTMy_mMean += cassiopeiaGraph->nodes[i].UTMy_m;
+    }
+    UTMx_mMean /= cassiopeiaGraph->nodeCount;
+    UTMy_mMean /= cassiopeiaGraph->nodeCount;
+
+    //Calculating the largest distance from a node to midpoint, this will be used to scale everything
+    double largestDistance = 0;
+    for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
+        Node* node = &cassiopeiaGraph->nodes[i];
+        double currentDistance = sqrt((node->UTMx_m)*(node->UTMx_m) + (node->UTMy_m)*(node->UTMy_m));
+        if (currentDistance > largestDistance) {
+            largestDistance = currentDistance;
+        }
+    }
+    //TODO: Continue? Maybe
+
+    const int screenWidth = 900;
+    const int screenHeight = 900;
+    InitWindow(screenWidth, screenHeight, "Cassiopeia + East - W");
+    float rotation = 0.0f;
+    SetTargetFPS(30);
+
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+
+        ClearBackground(RAYWHITE);
+        DrawText("some basic shapes available on raylib", 20, 20, 20, DARKGRAY);
+
+        EndDrawing();
+    }
+
+    free(cassiopeiaGraph);
+    free(path);
+    return 0;
 
 }
