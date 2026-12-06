@@ -502,45 +502,84 @@ int FreeGraph(Graph* graph) {
  * @return returns 0 on success, otherwise an error has occurred
  */
 int LinkNodesAndEdgesByLinearID(Graph* graph) {
+
+    if (graph == NULL) {
+        printf("Failed to link graph, as graph pointer was NULL\n");
+        return -1;
+    }
+
     int retVal = 0;
     //loop over edges array
     for (int i = 0; i < graph->edgeCount; i++) {
+
         Edge* edge = &graph->edges[i];
         //Checks that the fromNodeID and the toNodeID are both valid indexes
         if (edge->fromNodeID < 0 || edge->fromNodeID >= graph->nodeCount
             || edge->toNodeID < 0 || edge->toNodeID >= graph->nodeCount) {
+
+            printf("\nINVALID ENDPOINT IDs\n");
+            printf("Edge array index: %d\n", i);
+            printf("Edge ID: %d\n", edge->edgeID);
+            printf("FromNodeID: %d\n", edge->fromNodeID);
+            printf("ToNodeID: %d\n", edge->toNodeID);
+            printf("Node count: %d\n", graph->nodeCount);
+
             retVal = -1;
-            printf("Error: fromNodeID or toNodeID missing! Skipped adding edge.\n");
             continue;
         }
+
+
+
         //Since both of these indexes exist, both of the corresponding nodes have pointers added at once
         //This prevents any kind of "hanging chad" where an edge only has one of the proper pointers
         //For example if a graph was trimmed down and happened to "cut" between two connected nodes
         edge->fromNode = &graph->nodes[edge->fromNodeID];
         edge->toNode = &graph->nodes[edge->toNodeID];
-        //Now the fromNode should have the current edge added to its outgoingEdges
+
+        //Add outgoing edge
         if (AppendOutgoingEdgeToNode(edge, edge->fromNode) != 0) {
-            printf("Error: Failed to connect outgoing edge to start node.\n");
+            printf("\nFAILED TO APPEND OUTGOING EDGE\n");
+            printf("Edge index: %d\n", i);
+            printf("FromNodeID: %d\n", edge->fromNodeID);
+
             retVal = -1;
             continue;
         }
-        //And the toNode should have the current edge added to its incomingEdges
+
+        //Add incoming edge
         if (AppendIncomingEdgeToNode(edge, edge->toNode) != 0) {
+
+            printf("\nFAILED TO APPEND INCOMING EDGE\n");
+            printf("Edge index: %d\n", i);
+            printf("ToNodeID: %d\n", edge->toNodeID);
+
             //If the previous append operation succeeded, but the current one failed
             //Undo the previous append operation and skip the rest of this edge
-            printf("Error: Failed to connect incoming edge to destination node.\n");
             edge->fromNode->amountOfOutgoingEdges--;
             retVal = -1;
             continue;
         }
 
+
+
         //reverse edge pointers
         if (!edge->isOneway) {
+            //Error check for ids
             if (edge->reverseEdgeID < 0 || edge->reverseEdgeID >= graph->edgeCount) {
+                printf("\nINVALID REVERSE EDGE ID\n");
+                printf("Edge index: %d\n", i);
+                printf("Edge ID: %d\n", edge->edgeID);
+                printf("ReverseEdgeID: %d\n",edge->reverseEdgeID);
+                printf("isOneway: %d\n", edge->isOneway);
+
                 retVal = -1;
                 continue;
             }
             edge->reverseEdge = &graph->edges[edge->reverseEdgeID];
+        } else {
+            // One-way edges legitimately have no reverse edge.
+            //Making sure to EXPLICITLY set it to NULL, even though calloc should mostly handle it
+            edge->reverseEdge = NULL;
         }
     }
 

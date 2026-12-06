@@ -204,7 +204,10 @@ void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph) {
             exit(EXIT_FAILURE);
         }
         strcpy(edge->roadType, roadTypeBuffer);
-        if (strcmp(isOnewayBuffer, "True") == 0) {
+        /*TODO: At the current moment in time, some of our data is bad, where reverseEdgeID = -1, but isOneWay is false
+         *TODO: In the future we could duplicate and flip the edges, but for now it would take too long
+         */
+        if (strcmp(isOnewayBuffer, "True") == 0 || edge->reverseEdgeID == -1) {
             edge->isOneway = true;
         } else {
             edge->isOneway = false;
