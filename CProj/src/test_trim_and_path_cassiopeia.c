@@ -57,28 +57,13 @@ int main (int argc, char *argv[]) {
 
     //This part here is basically the same as it is in test_dijkstra.c
     Path* path = Dijkstras(startNode, endNode, cassiopeiaGraph);
-
     if (path == NULL) {
-        printf("Dijkstra failed to find a path!\n");
-        FreeGraph(cassiopeiaGraph);
+        printf("No path found!\n");
         exit(EXIT_FAILURE);
     }
 
-    //Printing the resulting path
-    printf("Path found:\n");
-    for (int i = 0; i < path->nodesTraversed; i++) {
-        printf("%d", path->nodes[i]->nodeID);
-
-        if (i < path->nodesTraversed - 1) {
-            printf(" -> ");
-        }
-    }
-
-    double totalDistance = 0;
-    for (int i = 0; i < path->edgesTraversed; i++) {
-        totalDistance += path->edges[i]->lengthM;
-    }
-
+    PrintPathToConsole(path);
+    double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
 
 }

@@ -44,5 +44,6 @@ heapEntry pop(minHeap *heap);
 int initHeap(minHeap *heap, int capacity);
 void heapEntrySwap(heapEntry *a, heapEntry *b);
 
-
+int PrintPathToConsole(const Path* path);
+double CalculatePathLength(const Path* path);
 #endif

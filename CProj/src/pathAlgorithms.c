@@ -334,3 +334,29 @@ Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* s
 
 }
 
+int PrintPathToConsole(const Path* path) {
+    if (path == NULL) {
+        printf("No path to print. Path pointer is NUll!\n");
+        return -1;
+    }
+
+    //Printing the resulting path
+    printf("Path found:\n");
+    for (int i = 0; i < path->nodesTraversed; i++) {
+        printf("%d", path->nodes[i]->nodeID);
+
+        if (i < path->nodesTraversed - 1) {
+            printf(" -> ");
+        }
+    }
+    return 0;
+}
+
+double CalculatePathLength(const Path* path) {
+    double totalDistance = 0;
+    for (int i = 0; i < path->edgesTraversed; i++) {
+        totalDistance += path->edges[i]->lengthM;
+    }
+    return totalDistance;
+}
+

@@ -101,24 +101,8 @@ int main(void)
         return 1;
     }
 
-    // Print the resulting path
-    printf("Path found:\n");
-
-    for (int i = 0; i < path->nodesTraversed; i++) {
-        printf("%d", path->nodes[i]->nodeID);
-
-        if (i < path->nodesTraversed - 1) {
-            printf(" -> ");
-        }
-    }
-
-    // Calculate total distance
-    double totalDistance = 0;
-
-    for (int i = 0; i < path->edgesTraversed; i++) {
-        totalDistance += path->edges[i]->lengthM;
-    }
-
+    PrintPathToConsole(path);
+    double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
 
     // Check whether the result is correct
