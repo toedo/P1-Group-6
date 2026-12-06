@@ -52,3 +52,6 @@ target_link_libraries(cassiopeia PRIVATE
         graph
         pathAlgorithms
 )
+
+add_executable(test_dijkstra test_dijkstra.c)
+target_link_libraries(test_dijkstra PRIVATE pathAlgorithms graph)
