@@ -23,7 +23,7 @@ int initHeap(minHeap *heap, int capacity) //Initializes heap
 
 }
 
-void heapEntrySwap(heapEntry *a, heapEntry *b) {
+void heapEntrySwap(heapEntry *a, heapEntry *b) { //Swaps two heap entries
     heapEntry tmp = *a;
     *a = *b;
     *b = tmp;
@@ -44,14 +44,14 @@ int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to p
     heap->entry[i].node = node; //Same with input node
 
     while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) { //Swaps entry with it's parent until minHeap property is kept
-        heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]);
+        heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]); //Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
         i = parent(i);
     }
     return 0;
 
 }
 
-void siftdown(minHeap *heap, int i) {
+void siftdown(minHeap *heap, int i) { //Sifts down the element at index i to maintain the minHeap property
     while (1) {
         int l = leftChild(i), r = rightChild(i), smallest = i;
         if (l < heap->size && heap->entry[l].dist < heap->entry[smallest].dist) {smallest = l;} //If left child is inside the heap size and smaller than it's parent, l is assigned as smallest
@@ -73,23 +73,13 @@ heapEntry pop(minHeap *heap)     //Pops entry, deletes root by replacing it with
     return top;
 }
 
-/* Old Relax function, not used anymore:
-void relax(minHeap *heap, double *dist, int *pred, bool *marked, Node *u, Edge *e) {
-    int v = e->toNodeID; //Node that the edge goes to
-    if (marked[v] == true){ return;} //If marked, no need to do the rest
-
-    double newDist = dist[u->nodeID] + e->lengthM; //Adds previous distance and the new edge length
-    if (newDist < dist[v]) { //Changes distance to newDist if newDist is smaller
-        dist[v] = newDist;
-        pred[v] = u->nodeID;
-        push(heap, newDist, e->toNode); //Pushes newDist and node to the heap
-    }
-}
-*/
 
 //New relax function:
+// This function relaxes the edge e from node u to its destination node v. 
+// It updates the distance to v if a shorter path is found through u, 
+// and adds the updated distance to the min-heap for further exploration.
 
-int relax(minHeap *heap, double *dist, Edge **predEdge,
+int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array of pointers to edges, used to store the edge used to reach each node in the shortest path
           bool *marked, Node *u, Edge *e, int nodeCount) {
 
     if (u == NULL) {
@@ -101,8 +91,8 @@ int relax(minHeap *heap, double *dist, Edge **predEdge,
         return -1;
     }
 
-    int uID = u->nodeID;
-    int v = e->toNodeID;
+    int uID = u->nodeID; // Get the node ID of the current node
+    int v = e->toNodeID; // Get the node ID of the destination node of the edge
 
     // Check that the node IDs are valid
     if (uID < 0 || uID >= nodeCount ||
@@ -125,9 +115,9 @@ int relax(minHeap *heap, double *dist, Edge **predEdge,
         return 0;
     }
 
-    double newDist = dist[uID] + e->lengthM;
+    double newDist = dist[uID] + e->lengthM; // Calculate the new distance to the destination node v through u
 
-    if (newDist < dist[v]) {
+    if (newDist < dist[v]) { // If the new distance is shorter, update the distance and predecessor edge
         dist[v] = newDist;
 
         // Store the actual edge used to reach this node
@@ -156,17 +146,17 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
         return NULL;
     }
 
-    int nodeCount = graph->nodeCount;
+    int nodeCount = graph->nodeCount; // Get the number of nodes in the graph
 
     // Check if node IDs are valid
     if (startNode->nodeID < 0 || startNode->nodeID >= nodeCount ||
-        endNode->nodeID < 0 || endNode->nodeID >= nodeCount) {
+        endNode->nodeID < 0 || endNode->nodeID >= nodeCount) { 
         return NULL;
     }
 
-    minHeap heap;
-    int heapCapacity = nodeCount;
-    if (initHeap(&heap, heapCapacity) != 0)//Initializes heap
+    minHeap heap; // Create a min-heap for Dijkstra's algorithm
+    int heapCapacity = nodeCount; // Initial capacity for the heap is set to the number of nodes
+    if (initHeap(&heap, heapCapacity) != 0) //Initializes heap
     {
         printf("Heap initialization failed");
         return NULL;
@@ -180,7 +170,7 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
     //initially all are unmarked (false)
     bool *marked = malloc(nodeCount * sizeof(bool));
     //Array of predecessor vertices
-    Edge **predEdge = malloc(nodeCount * sizeof(Edge*));
+    Edge **predEdge = malloc(nodeCount * sizeof(Edge*)); // Stores the edge used to reach each node in the shortest path
 
     // Check if memory allocation was successful
     if (dist == NULL || marked == NULL || predEdge == NULL){
@@ -213,8 +203,8 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
     // Dijkstra's algorithm
     while (heap.size > 0)
     {
-        heapEntry cur = pop(&heap);
-        int u = cur.node->nodeID;
+        heapEntry cur = pop(&heap); // Pop the node with the smallest distance from the heap
+        int u = cur.node->nodeID; // Get the node ID of the current node
 
         if (marked[u] == true){continue;} //stops if node is marked since best route is found
         marked[u] = true;
@@ -222,9 +212,9 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
         if (u == endNode->nodeID){break;} //Stops if at endnode
 
         for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) { //For each outgoing edge of node, relax is called
-            Edge *curEdge = cur.node->outgoingEdges[i];
+            Edge *curEdge = cur.node->outgoingEdges[i]; // Get the current outgoing edge
 
-            if (relax(&heap, dist, predEdge, marked, cur.node, curEdge, nodeCount) != 0) {
+            if (relax(&heap, dist, predEdge, marked, cur.node, curEdge, nodeCount) != 0) { // Relax the edge and check for errors
                 free(dist);
                 free(marked);
                 free(predEdge);
@@ -245,20 +235,20 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
 
     // Count the number of edges in the shortest path
     int edgeCount = 0;
-    int current = endNode->nodeID;
-    while (current != startNode->nodeID) {
+    int current = endNode->nodeID; // Start from the end node and trace back to the start node using the predecessor edges
+    while (current != startNode->nodeID) { // While we haven't reached the start node
         // Check that a predecessor edge exists
-        if (predEdge[current] == NULL || edgeCount >= nodeCount) {
+        if (predEdge[current] == NULL || edgeCount >= nodeCount) { // Prevent infinite loop and check for valid predecessor
             free(dist);
             free(marked);
             free(predEdge);
             free(heap.entry);
             return NULL; // No path found
         }
-        Edge *e= predEdge[current];
+        Edge *e= predEdge[current]; // Get the edge that leads to the current node
         
-        current = e->fromNodeID;
-        edgeCount++;
+        current = e->fromNodeID; // Move to the predecessor node
+        edgeCount++; // Increment the edge count
     }
 
     //initialize path
@@ -271,15 +261,16 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
         return NULL;
     }
 
-    path->associatedGraph = graph;
-    path->edgesTraversed = edgeCount;
-    path->nodesTraversed = edgeCount + 1;
+    path->associatedGraph = graph; // Associate the path with the graph
+    path->edgesTraversed = edgeCount; // Set the number of edges traversed in the path
+    path->nodesTraversed = edgeCount + 1; // Set the number of nodes traversed in the path (edges + 1), 
+                                          // because the number of nodes is always one more than the number of edges in a path
 
     // Allocate memory for path edges and nodes
     path->edges = malloc(edgeCount * sizeof(Edge*));
     path->nodes = malloc((edgeCount + 1) * sizeof(Node*));
 
-    if ((edgeCount > 0 && path->edges == NULL) || (path->nodes == NULL)) {
+    if ((edgeCount > 0 && path->edges == NULL) || (path->nodes == NULL)) { // Check for allocation failure
         free(path->edges);
         free(path->nodes);
         free(path);
@@ -296,13 +287,13 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
 
     path->nodes[edgeCount] = endNode; // Last node is the end node
 
-    for (int i = edgeCount - 1; i >= 0; i--) {
-        Edge *e = predEdge[current];
+    for (int i = edgeCount - 1; i >= 0; i--) { // Fill in the edges and nodes in reverse order
+        Edge *e = predEdge[current]; // Get the edge that leads to the current node
 
-        path->edges[i] = e;
+        path->edges[i] = e; // Store the edge leading to the current node in the path
 
-        current = e->fromNodeID;
-        path->nodes[i] = &graph->nodes[current];
+        current = e->fromNodeID; // Move to the predecessor node
+        path->nodes[i] = &graph->nodes[current]; // Store the predecessor node in the path
     }
 
     //free allocated memory for temporary arrays
