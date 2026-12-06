@@ -1,5 +1,6 @@
 #include "csv_importer.h"
 #define MAX_STR_BUFFER 256
+#define MAX_GEOMETRY_BUFFER 8192 //This can be much longer than the others
 
 
 /**
@@ -74,29 +75,120 @@ void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph) {
     char roadNameBuffer[MAX_STR_BUFFER];
     char roadTypeBuffer[MAX_STR_BUFFER];
     char isOnewayBuffer[6];
-    char LSGBuffer[MAX_STR_BUFFER];
+    char LSGBuffer[MAX_GEOMETRY_BUFFER];
     char OSMEdgeIDBuffer[MAX_STR_BUFFER];
 
     int i = 0;
+    int fieldsRead;
+    long position = 0;
     //The number before the scansets, except for the isOnewayBuffer in the fscanf
     //should be the size of MAX_STR_BUFFER - 1
     //edge_id,u,v,length_m,speed_kmh,travel_time_s,priority,route,name,road_type,oneway,reverse_edge_id,geometry,osm_edge_id
-    while (14 == fscanf(edgesCSV,
-    "%d,%d,%d,%lf,%d,%lf,%d,%d,%255[^,],%255[^,],%5[^,],%d,\"%255[^\"]\",%255[^\r\n]",
-    &edge->edgeID,
-    &edge->fromNodeID,
-    &edge->toNodeID,
-    &edge->lengthM,
-    &edge->speedKMH,
-    &edge->travelTimeS,
-    &edge->serviceClassPriority,
-    &edge->routeNumber,
-    roadNameBuffer,
-    roadTypeBuffer,
-    isOnewayBuffer,
-    &edge->reverseEdgeID,
-    LSGBuffer,
-    OSMEdgeIDBuffer)) {
+    while (1) {
+
+        position = ftell(edgesCSV);
+
+        // Read the first 8 fields, ending immediately after routeNumber
+        //This is done because many roads, such as highway off-ramps have no name
+        //And this was interfering with the old reader
+        int fieldsRead = fscanf(edgesCSV,
+            "%d,%d,%d,%lf,%d,%lf,%d,%d,",
+            &edge->edgeID,
+            &edge->fromNodeID,
+            &edge->toNodeID,
+            &edge->lengthM,
+            &edge->speedKMH,
+            &edge->travelTimeS,
+            &edge->serviceClassPriority,
+            &edge->routeNumber
+        );
+
+        if (fieldsRead == EOF) {
+            break;
+        }
+
+        if (fieldsRead != 8) {
+            printf("Failed to parse initial edge fields (The 8 numbers in a row)\n");
+            printf("Edge csv position: %ld\n", position);
+            exit(EXIT_FAILURE);
+        }
+
+        /*
+         * Roadname
+         */
+
+        int c = fgetc(edgesCSV);
+        if (c == EOF) {
+            printf("Unexpected end of edge CSV\n");
+            exit(EXIT_FAILURE);
+        }
+        if (c == ',') {
+            // Empty road name.
+            roadNameBuffer[0] = '\0';
+        } else {
+            //It wasnt a comma, so we have to unget a character to prevent the first letter of the roadname
+            //from getting "eaten" by the fgetc
+            ungetc(c, edgesCSV);
+
+            //Now we simply try to read the roadname by itself, because this was the thing causing issues before
+            //Hopefully there arent issues with the other string bits
+            //We are basically just splitting the old, big, fscanf into smaller pieces that are used differently
+            //depending on if there is a roadname or not
+            if (fscanf(edgesCSV, "%255[^,]", roadNameBuffer) != 1) {
+                printf("Failed to parse road name\n");
+                printf("Edge csv position: %ld\n", position);
+                exit(EXIT_FAILURE);
+            }
+            // Consume the comma after the road name.
+            //TODO: Maybe this doesnt have to be done explicitly, check if it can be moved into above fscanf
+            if (fgetc(edgesCSV) != ',') {
+                printf("Expected comma after road name\n");
+                exit(EXIT_FAILURE);
+            }
+
+        }
+
+        //remaining values
+        int remainingFields = fscanf(edgesCSV,
+            "%255[^,],%5[^,],%d,\"%8191[^\"]\",%255[^\r\n]",
+            roadTypeBuffer,
+            isOnewayBuffer,
+            &edge->reverseEdgeID,
+            LSGBuffer,
+            OSMEdgeIDBuffer
+        );
+        /*
+        if (remainingFields != 5) {
+            printf("Failed to parse remaining edge fields: %d\n",
+                remainingFields);
+            printf("Edge CSV position: %ld\n", ftell(edgesCSV));
+            exit(EXIT_FAILURE);
+        }
+        */
+        if (remainingFields != 5) {
+            int nextChar = fgetc(edgesCSV);
+
+            printf("Failed to parse remaining edge fields: %d\n",
+                remainingFields);
+
+            printf("Edge CSV position: %ld\n", ftell(edgesCSV));
+
+            if (nextChar == EOF) {
+                printf("Next character: EOF\n");
+            }
+            else if (nextChar == '\n') {
+                printf("Next character: NEWLINE\n");
+            }
+            else if (nextChar == '\r') {
+                printf("Next character: CARRIAGE RETURN\n");
+            }
+            else {
+                printf("Next character: '%c' (ASCII %d)\n",
+                    nextChar, nextChar);
+            }
+
+            exit(EXIT_FAILURE);
+        }
 
         //Fill out edge data
         //NumOfElements is strlen + 1 to account for string terminator.
