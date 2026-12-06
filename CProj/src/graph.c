@@ -674,3 +674,7 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     // If we reach here, then element was not present
     return -1;
 }
+
+int CalculateNodeImbalance(Node* node) {
+    return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
+}

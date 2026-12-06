@@ -16,7 +16,7 @@ typedef struct coordinateShapeStruct Shape;
 typedef struct node {
     int nodeID;
     //Position data in lon/lat
-    Vector2 coords;
+    Vector2 coords; //Longitude = x, latitude = y
     //UTM Zone 32 - meter data. Is good for calculating the distance in meters between two nodes
     //Can be used for heuristics or distance estimation.
     double UTMx_m;
@@ -114,4 +114,6 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount);
 int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
 void RecalculateLinearID(Graph* graph);
+
+int CalculateNodeImbalance(Node* node);
 #endif //CPROJ_GRAPH_H
