@@ -675,6 +675,33 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     return -1;
 }
 
+Graph* ExtractLargestStronglyConnectedComponent(Graph* graph) {
+    if (graph == NULL) {
+        printf("Graph is NULL\n");
+        return NULL;
+    }
+    if (graph->nodeCount < 2) {
+        printf("Graph only has one node");
+        return graph;
+    }
+    bool* isVisited = (bool*)calloc(graph->nodeCount, sizeof(bool));
+    //First check if entire graph is strongly connect, if it is, simply return the graph
+    //if new node count = old node count, simply return this
+
+    //Filter out lone nodes (nodes that are simply not connected to any other node)
+    for (int i = 0; i < graph->nodeCount; i++) {
+        Node* node = &graph->nodes[i];
+        if (node->amountOfOutgoingEdges < 1 && node->amountOfIncomingEdges < 1) {
+            isVisited[i] = true;
+        }
+    }
+
+    //Iteratively find strongly connected components, until every node is visited
+
+    //Return the biggest connected component as a graph pointer
+
+}
+
 int CalculateNodeImbalance(Node* node) {
     return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
 }
