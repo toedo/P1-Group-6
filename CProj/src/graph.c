@@ -675,32 +675,86 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     return -1;
 }
 
-Graph* ExtractLargestStronglyConnectedComponent(Graph* graph) {
-    if (graph == NULL) {
-        printf("Graph is NULL\n");
+//This is basically implemented using a version of Kojarajus algorithm
+//Which like, identifies strongly connected graph components
+Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
+
+    //First checking if input is invalid
+    if (originalGraph == NULL || originalGraph->nodeCount < 0 || originalGraph->edgeCount < 0 ||
+        originalGraph->nodes == NULL || originalGraph->edges == NULL) {
+        printf("Graph is invalid\n");
         return NULL;
     }
-    if (graph->nodeCount < 2) {
-        printf("Graph only has one node");
-        return graph;
-    }
-    bool* isVisited = (bool*)calloc(graph->nodeCount, sizeof(bool));
-    //First check if entire graph is strongly connect, if it is, simply return the graph
-    //if new node count = old node count, simply return this
 
-    //Filter out lone nodes (nodes that are simply not connected to any other node)
-    for (int i = 0; i < graph->nodeCount; i++) {
-        Node* node = &graph->nodes[i];
-        if (node->amountOfOutgoingEdges < 1 && node->amountOfIncomingEdges < 1) {
-            isVisited[i] = true;
+    for (int i = 0; i < originalGraph->nodeCount; i++) {
+        Node* node = &originalGraph->nodes[i];
+        if (node->amountOfIncomingEdges < 0 || node->amountOfOutgoingEdges < 0) {
+            printf("Invalid adjacency array in node\n");
+            return NULL;
+        }
+    }
+    const int n = originalGraph->nodeCount;
+    const int e = originalGraph->edgeCount;
+
+    for (int i = 0; i < originalGraph->edgeCount; i++) {
+        Edge* edge = &originalGraph->edges[i];
+        if (edge->fromNodeID < 0 || edge->fromNodeID >= n || edge->toNodeID < 0 || edge->toNodeID >= n) {
+            printf("Edge has invalid toNodeID or invalid fromNodeID\n");
+            return NULL;
         }
     }
 
-    //Iteratively find strongly connected components, until every node is visited
+    //Allocating temporary memory for Kosaraju's algorithm
+    bool* isVisited = calloc(originalGraph->nodeCount, sizeof(bool));
+    bool* inLargestSCC = calloc(originalGraph->nodeCount, sizeof(bool));
+
+    int* finishOrder = calloc(n, sizeof(int));
+    int* stack = calloc(n, sizeof(int));
+    int* nextEdgeIndex = calloc(n, sizeof(int));
+    int* componentNodes = calloc(n, sizeof(int));
+
+    int* oldToNewNodeIndex = calloc(n, sizeof(int));
+    int* oldToNewEdgeIndex = calloc(e, sizeof(int));
+
+    //Making sure memory was properly allocated
+    if (isVisited == NULL || inLargestSCC || finishOrder == NULL ||
+        stack == NULL || nextEdgeIndex == NULL || componentNodes == NULL ||
+        oldToNewNodeIndex == NULL || oldToNewEdgeIndex == NULL) {
+        free(isVisited);
+        free(inLargestSCC);
+        free(finishOrder);
+        free(stack);
+        free(nextEdgeIndex);
+        free(componentNodes);
+        free(oldToNewNodeIndex);
+        free(oldToNewEdgeIndex);
+        printf("Failed to allocate memory for Kosarajus");
+        return NULL;
+    }
+    memset(isVisited, false, sizeof(bool));
+    memset(inLargestSCC, false, sizeof(bool));
+    memset(oldToNewNodeIndex, -1, sizeof(int) * n);
+    memset(oldToNewEdgeIndex, -1, sizeof(int) * e);
+
+    
+
+
+    //check if entire graph is strongly connect, if it is, simply return the graph
+    //if new node count = old node count, simply return this
+    //Oh wait this is basically done implicitly after the first iteration
+
+    //Iteratively find strongly connected nodes, until every node is visited
+    //Add these node to like, a list or whatever
+
+    //When the biggest strongly connected graph is identified with all the nodes
+    //Then identify all the edges where both the to and from nodes are in the SCC, and add these to
+
 
     //Return the biggest connected component as a graph pointer
 
 }
+
+
 
 int CalculateNodeImbalance(Node* node) {
     return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
