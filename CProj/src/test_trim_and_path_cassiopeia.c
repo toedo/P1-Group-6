@@ -104,7 +104,7 @@ int main (int argc, char *argv[]) {
 
     const int screenWidth = 900;
     const int screenHeight = 900;
-    double padding = 20.0;
+    double padding = 10.0;
     double availableWidth = screenWidth - 2.0 * padding;
     double availableHeight = screenHeight - 2.0 * padding;
 
@@ -120,11 +120,28 @@ int main (int argc, char *argv[]) {
 
         ClearBackground(RAYWHITE);
 
+        //Drawing all the nodes
         for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
             Node* node = &cassiopeiaGraph->nodes[i];
             double screenX = (node->UTMx_m - centerX)*scale + screenWidth/2;
             double screenY = -(node->UTMy_m - centerY)*scale + screenHeight/2;
             DrawCircle(screenX, screenY, 2, BLUE);
+        }
+        //Drawing all the edges
+        for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
+            Node* fromNode = &cassiopeiaGraph->nodes[i];
+            if (fromNode->amountOfOutgoingEdges == 0) continue;
+
+            double fromX = (fromNode->UTMx_m - centerX)*scale + screenWidth/2;
+            double fromY = -(fromNode->UTMy_m - centerY)*scale + screenHeight/2;
+
+            for (int j = 0; j < fromNode->amountOfOutgoingEdges; j++) {
+                Node* toNode = fromNode->outgoingEdges[j]->toNode;
+                double toX = (toNode->UTMx_m - centerX)*scale + screenWidth/2;
+                double toY = -(toNode->UTMy_m - centerY)*scale + screenHeight/2;
+                //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
+                DrawLine(fromX, fromY, toX, toY, BLACK);
+            }
 
 
         }
