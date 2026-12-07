@@ -93,24 +93,27 @@ int main (int argc, char *argv[]) {
         if (node->UTMy_m < minY) minY = node->UTMy_m;
         if (node->UTMy_m > maxY) maxY = node->UTMy_m;
     }
+    //Finding the centers and max dimensions to determine
+    //which direction to scale after and the offsets required in UTM coordinates
     double centerX = (minX + maxX) / 2;
     double centerY = (minY + maxY) / 2;
     double graphWidth = maxX - minX;
     double graphHeight = maxY - minY;
-    //Now we can simply subtract a node's UTM positon with the Mean values used as an offset
-    //And then divide the off-set position by the largest distance, essentially scaling it from
-    //0 (no distance to mean values) to 1 (largestDistance)
-    //And then multiplying this by the screen size in each direction
 
+    //Screen / display settings, these can be changed to alter the view
     const int screenWidth = 900;
     const int screenHeight = 900;
-    double padding = 10.0;
+    const double padding = 10.0;
+    const Color nodeColor = BLUE;
+
+    //Translating the UTM coordinates to scalings compared to the screen size
     double availableWidth = screenWidth - 2.0 * padding;
     double availableHeight = screenHeight - 2.0 * padding;
-
     double scaleX = availableWidth / graphWidth;
     double scaleY = availableHeight / graphHeight;
-
+    //The smallest of the two scales is used to make sure everything is within the screen
+    //Only one scaling is used because otherwise
+    //it would be stretched out / warped in either width or height
     double scale = fmin(scaleX, scaleY);
     InitWindow(screenWidth, screenHeight, "Cassiopeia + East - W");
     SetTargetFPS(30);
@@ -125,8 +128,9 @@ int main (int argc, char *argv[]) {
             Node* node = &cassiopeiaGraph->nodes[i];
             double screenX = (node->UTMx_m - centerX)*scale + screenWidth/2;
             double screenY = -(node->UTMy_m - centerY)*scale + screenHeight/2;
-            DrawCircle(screenX, screenY, 2, BLUE);
+            DrawCircle(screenX, screenY, 2, nodeColor);
         }
+
         //Drawing all the edges
         for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
             Node* fromNode = &cassiopeiaGraph->nodes[i];
@@ -142,15 +146,10 @@ int main (int argc, char *argv[]) {
                 //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
                 DrawLine(fromX, fromY, toX, toY, BLACK);
             }
-
-
         }
-
-
         EndDrawing();
     }
     free(cassiopeiaGraph);
     free(path);
     return 0;
-
 }
