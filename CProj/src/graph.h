@@ -10,7 +10,6 @@ typedef struct node Node;
 typedef struct edge Edge;
 typedef struct graph Graph;
 typedef struct path Path;
-typedef struct coordinateShapeStruct Shape;
 
 //A Single Node, must be allocated with calloc
 typedef struct node {
@@ -98,11 +97,6 @@ typedef struct path {
     int nodesTraversed;
     Node** nodes;
 } Path;
-
-typedef struct coordinateShapeStruct {
-    int numberOfCoordinates;
-    Vector2** coordinatesArray;
-} Shape;
 
 int FreeGraph(Graph* graph);
 Graph* CopyGraph(const Graph* originalGraph);
