@@ -674,6 +674,26 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     // If we reach here, then element was not present
     return -1;
 }
+// Creates an independent copy of a string.
+// NULL input remains NULL.
+char* DuplicateStringForSCC(const char* original)
+{
+    if (original == NULL) {
+        return NULL;
+    }
+
+    unsigned long long length = strlen(original);
+
+    char* copy = malloc(length + 1);
+
+    if (copy == NULL) {
+        return NULL;
+    }
+
+    memcpy(copy, original, length + 1);
+
+    return copy;
+}
 
 //This is basically implemented using a version of Kojarajus algorithm
 //Which like, identifies strongly connected graph components
@@ -717,7 +737,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     int* oldToNewEdgeIndex = calloc(e, sizeof(int));
 
     //Making sure memory was properly allocated
-    if (isVisited == NULL || inLargestSCC || finishOrder == NULL ||
+    if (isVisited == NULL || inLargestSCC == NULL || finishOrder == NULL ||
         stack == NULL || nextEdge == NULL || componentNodes == NULL ||
         oldToNewNodeIndex == NULL || oldToNewEdgeIndex == NULL) {
         free(isVisited);
@@ -743,7 +763,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         const Node* startNode = &originalGraph->nodes[start];
 
         //Filtering out lonely nodes. Edges = roads, no roads no road network.
-        if (startNode->amountOfIncomingEdges < 0 && startNode->amountOfOutgoingEdges < 0) {
+        if (startNode->amountOfIncomingEdges == 0 && startNode->amountOfOutgoingEdges == 0) {
             continue;
         }
 
@@ -769,7 +789,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             //We check if there are any outgoing edges left,
             //Since you start with a DFS for the outgoing edges in Korasajus
             //(This could technically also be done with incoming edges first)
-            if (nextEdge[top] < currentNode->amountOfIncomingEdges) {
+            if (nextEdge[top] < currentNode->amountOfOutgoingEdges) {
                 Edge* edge = currentNode->outgoingEdges[nextEdge[top]];
                 nextEdge[top]++;
 
@@ -867,24 +887,225 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             }
         }
     }
-    if (largestSCCSize = 0) {
+    if (largestSCCSize == 0) {
         printf("No non-isolated graph component found\n");
         return NULL; //TODO: Cleanup
     }
-    
+
+    //THIS IS WHERE KOSAJARUS ENDS
 
     //When the biggest strongly connected graph is identified with all the nodes, count em up
-    
-
-
+    int newNodeCount = 0;
+    for (int i = 0; i < n; i++) {
+        if (inLargestSCC[i]) {
+            //We are saving the conversion between node array indices here,
+            //where i is the old nodeID, and newNodeCount is the new nodeID
+            oldToNewNodeIndex[i] = newNodeCount;
+            newNodeCount++;
+        }
+    }
 
     //Then identify all the edges where both the to and from nodes are in the SCC, and add these to
+    int newEdgeCount = 0;
 
+    for (int i = 0; i < e; i++) {
+        const Edge* edge = &originalGraph->edges[i];
+        //If both the fromNode and the toNode are in the largest SCC
+        if (inLargestSCC[edge->fromNodeID] && inLargestSCC[edge->toNodeID]) {
+            //Save this new edge
+            oldToNewEdgeIndex[i] = newEdgeCount;
+            newEdgeCount++;
+        }
+    }
 
+    //Now we have both all of the nodes and edges in the largest strongly connected component
+    //So we create a graph from the SCC
+    Graph* newGraph = calloc(1, sizeof(Graph));
 
+    if (newGraph == NULL) {
+        printf("Failed to allocate new graph\n");
+        return NULL; //TODO: Make something better than just returning NULL, this is really messy
+    }
+
+    Node* newNodes = calloc(newNodeCount, sizeof(Node));
+    Edge* newEdges = NULL;
+    if (newEdgeCount > 0) {
+        newEdges = calloc(newEdgeCount, sizeof(Edge));
+    }
+
+    if (newNodes == NULL || (newEdgeCount > 0 && newEdges == NULL)) {
+        free(newNodes);
+        free(newEdges);
+        free(newGraph);
+
+        printf("Failed to allocate new graph arrays\n");
+        return NULL; //TODO: Cleanup functionality
+    }
+    //Assign node pointers for
+
+    newGraph->nodes = newNodes;
+    newGraph->edges = newEdges;
+
+    newGraph->nodeCount = newNodeCount;
+    newGraph->edgeCount = newEdgeCount;
+
+    newGraph->paths = NULL;
+    newGraph->pathCount = 0;
+
+    //Copy the nodes in the largest SCC to nodes array
+    for (int i = 0; i < n; i++) {
+
+        if (!inLargestSCC[i]) {
+            continue;
+        }
+
+        int newIndex = oldToNewNodeIndex[i];
+        newGraph->nodes[newIndex] = originalGraph->nodes[i];
+        //Recalculate node ID.
+        newGraph->nodes[newIndex].nodeID = newIndex;
+
+        //Adjacency arrays will be rebuilt. They're set to NULL since the new nodes array was
+        //created using calloc
+        newGraph->nodes[newIndex].outgoingEdges = NULL;
+        newGraph->nodes[newIndex].incomingEdges = NULL;
+        newGraph->nodes[newIndex].amountOfOutgoingEdges = 0;
+        newGraph->nodes[newIndex].amountOfIncomingEdges = 0;
+    }
+
+    //Copy edges where both endpoints were retained to the new edges array
+    //Including setting up new strings
+    int newIndex = 0;
+
+    for (int i = 0; i < e; i++) {
+
+        const Edge* originalEdge = &originalGraph->edges[i];
+
+        if (oldToNewEdgeIndex[i] == -1) {
+            continue;
+        }
+
+        Edge* newEdge = &newGraph->edges[newIndex];
+
+        // Copy scalar data.
+        *newEdge = *originalEdge;
+
+        // Assign new edge ID.
+        newEdge->edgeID = newIndex;
+
+        // Remap endpoint IDs.
+        newEdge->fromNodeID = oldToNewNodeIndex[originalEdge->fromNodeID];
+        newEdge->toNodeID = oldToNewNodeIndex[originalEdge->toNodeID];
+
+        // Reset pointers before copying owned strings.
+        newEdge->fromNode = NULL;
+        newEdge->toNode = NULL;
+        newEdge->reverseEdge = NULL;
+
+        newEdge->roadName = NULL;
+        newEdge->roadType = NULL;
+        newEdge->linestringGeometry = NULL;
+        newEdge->OSMEdgeID = NULL;
+
+        //copy strings
+        newEdge->roadName = DuplicateStringForSCC(originalEdge->roadName);
+        newEdge->roadType = DuplicateStringForSCC(originalEdge->roadType);
+        newEdge->linestringGeometry = DuplicateStringForSCC(originalEdge->linestringGeometry);
+        newEdge->OSMEdgeID = DuplicateStringForSCC(originalEdge->OSMEdgeID);
+
+        if ((originalEdge->roadName != NULL && newEdge->roadName == NULL) ||
+            (originalEdge->roadType != NULL && newEdge->roadType == NULL) ||
+            (originalEdge->linestringGeometry != NULL && newEdge->linestringGeometry == NULL) ||
+            (originalEdge->OSMEdgeID != NULL && newEdge->OSMEdgeID == NULL)) {
+
+            printf("Failed to copy edge strings\n");
+
+            FreeGraph(newGraph);
+            return NULL; //TODO: Make this better
+        }
+
+        newIndex++;
+    }
+
+    //Reverse edge IDs
+    //TODO: Continue from here
+    int forcedOnewayCount = 0;
+
+    for (int i = 0; i < e; i++) {
+
+        int newEdgeIndex = oldToNewEdgeIndex[i];
+
+        if (newEdgeIndex == -1) {
+            continue;
+        }
+
+        const Edge* originalEdge = &originalGraph->edges[i];
+
+        Edge* newEdge = &newGraph->edges[newEdgeIndex];
+
+        int oldReverseID = originalEdge->reverseEdgeID;
+
+        // Preserve the one-way convention used by the importer.
+        // Also handle missing or discarded reverse edges.
+        if (originalEdge->isOneway ||
+            oldReverseID < 0 ||
+            oldReverseID >= e ||
+            oldToNewEdgeIndex[oldReverseID] == -1) {
+
+            if (!originalEdge->isOneway) {
+                forcedOnewayCount++;
+            }
+
+            newEdge->isOneway = true;
+            newEdge->reverseEdgeID = -1;
+            newEdge->reverseEdge = NULL;
+            }
+        else {
+
+            newEdge->isOneway = false;
+
+            newEdge->reverseEdgeID =
+                oldToNewEdgeIndex[oldReverseID];
+
+            newEdge->reverseEdge = NULL;
+        }
+    }
+
+    //Re-link
+    if (LinkNodesAndEdgesByLinearID(newGraph) != 0) {
+
+        printf("Failed to rebuild relationships in largest SCC\n");
+
+        FreeGraph(newGraph);
+        return NULL; //TODO: Cleanup
+    }
+
+    //A little logging
+    printf("\nLargest strongly connected component extracted!\n");
+    printf("Original nodes: %d\n", n);
+    printf("Original edges: %d\n", e);
+    printf("Retained nodes: %d\n", newGraph->nodeCount);
+    printf("Retained edges: %d\n", newGraph->edgeCount);
+
+    if (forcedOnewayCount > 0) {
+        printf(
+            "Edges classified as one-way due to missing "
+            "reverse references: %d\n",
+            forcedOnewayCount
+        );
+    }
+
+    //Free memory only used within the function
+    free(isVisited);
+    free(inLargestSCC);
+    free(finishOrder);
+    free(stack);
+    free(nextEdge);
+    free(componentNodes);
+    free(oldToNewNodeIndex);
+    free(oldToNewEdgeIndex);
 
     //Return the biggest connected component as a graph pointer
-
+    return newGraph;
 }
 
 int CalculateNodeImbalance(Node* node) {

@@ -69,10 +69,15 @@ int main (int argc, char *argv[]) {
     double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
 
-    //TODO: Here would be a really cool place to use raylib
-    //
-    DrawGraph(cassiopeiaGraph);
+    Graph* casLSCC = ExtractLargestStronglyConnectedComponent(cassiopeiaGraph);
+    //DrawGraph(cassiopeiaGraph);
+    if (casLSCC == NULL) {
+        printf("Failure when finding largest strongly connected-component\n");
+        exit(EXIT_FAILURE);
+    }
+    DrawGraph(casLSCC);
     free(cassiopeiaGraph);
+    free(casLSCC);
     free(path);
     return 0;
 }
