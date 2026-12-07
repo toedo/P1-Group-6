@@ -675,75 +675,118 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     return -1;
 }
 
-//TODO: This is a DCPP thing, move it to there
-int CalculateNodeImbalance(Node* node) {
-    return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
-}
+//This is basically implemented using a version of Kojarajus algorithm
+//Which like, identifies strongly connected graph components
+Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
-void DrawGraph(const Graph* graph) {
-
-    //Calculating the largest deviations
-    double minX = graph->nodes[0].UTMx_m;
-    double maxX = graph->nodes[0].UTMx_m;
-    double minY = graph->nodes[0].UTMy_m;
-    double maxY = graph->nodes[0].UTMy_m;
-    for (int i = 0; i < graph->nodeCount; i++) {
-        Node* node = &graph->nodes[i];
-        if (node->UTMx_m < minX) minX = node->UTMx_m;
-        if (node->UTMx_m > maxX) maxX = node->UTMx_m;
-        if (node->UTMy_m < minY) minY = node->UTMy_m;
-        if (node->UTMy_m > maxY) maxY = node->UTMy_m;
+    //First checking if input is invalid
+    if (originalGraph == NULL || originalGraph->nodeCount < 0 || originalGraph->edgeCount < 0 ||
+        originalGraph->nodes == NULL || originalGraph->edges == NULL) {
+        printf("Graph is invalid\n");
+        return NULL;
     }
-    //Finding the centers and max dimensions to determine
-    //which direction to scale after and the offsets required in UTM coordinates
-    double centerX = (minX + maxX) / 2;
-    double centerY = (minY + maxY) / 2;
-    double graphWidth = maxX - minX;
-    double graphHeight = maxY - minY;
 
-    //Screen / display settings, these can be changed to alter the view
-    const int screenWidth = 900;
-    const int screenHeight = 900;
-    const double padding = 10.0;
-    const Color nodeColor = BLUE;
+    for (int i = 0; i < originalGraph->nodeCount; i++) {
+        Node* node = &originalGraph->nodes[i];
+        if (node->amountOfIncomingEdges < 0 || node->amountOfOutgoingEdges < 0) {
+            printf("Invalid adjacency array in node\n");
+            return NULL;
+        }
+    }
+    const int n = originalGraph->nodeCount;
+    const int e = originalGraph->edgeCount;
 
-    //Translating the UTM coordinates to scalings compared to the screen size
-    double availableWidth = screenWidth - 2.0 * padding;
-    double availableHeight = screenHeight - 2.0 * padding;
-    double scaleX = availableWidth / graphWidth;
-    double scaleY = availableHeight / graphHeight;
-    //The smallest of the two scales is used to make sure everything is within the screen
-    //Only one scaling is used because otherwise
-    //it would be stretched out / warped in either width or height
-    double scale = fmin(scaleX, scaleY);
-    InitWindow(screenWidth, screenHeight, "Graph - Blue nodes and black edges");
-    SetTargetFPS(30);
+    for (int i = 0; i < originalGraph->edgeCount; i++) {
+        Edge* edge = &originalGraph->edges[i];
+        if (edge->fromNodeID < 0 || edge->fromNodeID >= n || edge->toNodeID < 0 || edge->toNodeID >= n) {
+            printf("Edge has invalid toNodeID or invalid fromNodeID\n");
+            return NULL;
+        }
+    }
 
-    while (!WindowShouldClose()) {
-        BeginDrawing();
+    //Allocating temporary memory for Kosaraju's algorithm
+    bool* isVisited = calloc(originalGraph->nodeCount, sizeof(bool));
+    bool* inLargestSCC = calloc(originalGraph->nodeCount, sizeof(bool));
 
-        ClearBackground(RAYWHITE);
+    int* finishOrder = calloc(n, sizeof(int));
+    int* stack = calloc(n, sizeof(int));
+    int* nextEdge = calloc(n, sizeof(int));
+    int* componentNodes = calloc(n, sizeof(int));
 
-        //Drawing all the nodes
-        for (int i = 0; i < graph->nodeCount; i++) {
-            Node* currentNode = &graph->nodes[i];
-            double fromX = (currentNode->UTMx_m - centerX)*scale + screenWidth/2;
-            double fromY = -(currentNode->UTMy_m - centerY)*scale + screenHeight/2;
-            DrawCircle(fromX, fromY, 2, nodeColor);
+    int* oldToNewNodeIndex = calloc(n, sizeof(int));
+    int* oldToNewEdgeIndex = calloc(e, sizeof(int));
 
-            if (currentNode->amountOfOutgoingEdges == 0) continue;
+    //Making sure memory was properly allocated
+    if (isVisited == NULL || inLargestSCC || finishOrder == NULL ||
+        stack == NULL || nextEdge == NULL || componentNodes == NULL ||
+        oldToNewNodeIndex == NULL || oldToNewEdgeIndex == NULL) {
+        free(isVisited);
+        free(inLargestSCC);
+        free(finishOrder);
+        free(stack);
+        free(nextEdge);
+        free(componentNodes);
+        free(oldToNewNodeIndex);
+        free(oldToNewEdgeIndex);
+        printf("Failed to allocate memory for Kosarajus");
+        return NULL;
+    }
+    memset(isVisited, false, sizeof(bool));
+    memset(inLargestSCC, false, sizeof(bool));
+    memset(oldToNewNodeIndex, -1, sizeof(int) * n);
+    memset(oldToNewEdgeIndex, -1, sizeof(int) * e);
 
-            for (int j = 0; j < currentNode->amountOfOutgoingEdges; j++) {
+    //Okay so like Kosarajus is like, fist a depth first search using outgoing edges
+    //Afaik, this is like, the order / cost to traverse to a place? To like, prevent backtracking?
+    int orderCount = 0;
+    for (int start = 0; start < n; start++) {
+        const Node* startNode = &originalGraph->nodes[start];
 
-                Node* toNode = currentNode->outgoingEdges[j]->toNode;
-                double toX = (toNode->UTMx_m - centerX)*scale + screenWidth/2;
-                double toY = -(toNode->UTMy_m - centerY)*scale + screenHeight/2;
+        //Filtering out lonely nodes. Edges = roads, no roads no road network.
+        if (startNode->amountOfIncomingEdges < 0 && startNode->amountOfOutgoingEdges < 0) {
+            continue;
+        }
 
-                //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
-                DrawLine(fromX, fromY, toX, toY, BLACK);
+        //If this is already like, part of a bigger SCC, it would have been makered visited
+        if (isVisited[start]) {
+            continue;
+        }
+        //and then a depth first search using incoming edges?
+        //We start the depth first search for the current node by setting the top of the heap to 0
+        //(We are using indexes for all this)
+        int top = 0;
+
+        stack[top] = start; //The first element in the heap is the current start node
+        nextEdge[top] = 0; //This stored the index for the next outgoing / ingoing edge to check
+        isVisited[start] = true; //We mark the current node as visited, so we don't backtrack later
+
+        //While the current heap is non-empty
+        while (top >= 0) {
+            //We start the depth first search from the top of the stack
+            int currentIndex = stack[top];
+            const Node* currentNode = &originalGraph->nodes[currentIndex];
+
+            //We check if there are any outgoing edges left,
+            //Since you start with a DFS for the outgoing edges in Korasajus
+            //(This could technically also be done with incoming edges first)
+            if (nextEdge[top] < currentNode->amountOfIncomingEdges) {
+
             }
 
         }
-        EndDrawing();
+
+
     }
+    
+
+    //When the biggest strongly connected graph is identified with all the nodes
+    //Then identify all the edges where both the to and from nodes are in the SCC, and add these to
+    //Return the biggest connected component as a graph pointer
+
+}
+
+
+
+int CalculateNodeImbalance(Node* node) {
+    return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
 }
