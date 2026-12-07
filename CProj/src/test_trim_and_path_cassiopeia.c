@@ -37,14 +37,10 @@ int main (int argc, char *argv[]) {
      * This is the part where we trim
      * (This is the part where we trims it)
      */
-    //57.01331999303618, 9.990505546854468
-    Vector2 point0 = (Vector2){9.990505546854468,57.01331999303618};
-    //57.01326105033794, 9.995350274775852
-    Vector2 point1 = (Vector2){9.995350274775852,57.01326105033794};
-    //57.0098274774626, 9.995584842609071
-    Vector2 point2 = (Vector2){9.995584842609071,57.0098274774626};
-    //57.01001905854705, 9.987420077678687
-    Vector2 point3 = (Vector2){9.987420077678687,57.01001905854705};
+    Vector2 point0 = (Vector2){9.956098867146762,57.0225985592961};
+    Vector2 point1 = (Vector2){10.00721121717937,57.02168357591078};
+    Vector2 point2 = (Vector2){10.006370726330475,57.00395132741809};
+    Vector2 point3 = (Vector2){9.952841965093862,56.99945972286572};
     Vector2* shape = calloc(4, sizeof(Vector2));
     shape[0] = point0;
     shape[1] = point1;
@@ -73,6 +69,8 @@ int main (int argc, char *argv[]) {
     double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
 
+    //TODO: Here would be a really cool place to use raylib
+    //
     DrawGraph(cassiopeiaGraph);
     free(cassiopeiaGraph);
     free(path);

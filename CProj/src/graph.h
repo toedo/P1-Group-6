@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "raylib.h"
+#include <math.h>
 
 typedef struct node Node;
 typedef struct edge Edge;
@@ -111,4 +112,5 @@ void RecalculateLinearID(Graph* graph);
 
 int CalculateNodeImbalance(Node* node);
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph);
+void DrawGraph(Graph* graph);
 #endif //CPROJ_GRAPH_H
