@@ -986,17 +986,17 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
         Edge* newEdge = &newGraph->edges[newIndex];
 
-        // Copy scalar data.
+        //Copy scalar data.
         *newEdge = *originalEdge;
 
-        // Assign new edge ID.
+        //Assign new edge ID.
         newEdge->edgeID = newIndex;
 
-        // Remap endpoint IDs.
+        //Remap endpoint IDs.
         newEdge->fromNodeID = oldToNewNodeIndex[originalEdge->fromNodeID];
         newEdge->toNodeID = oldToNewNodeIndex[originalEdge->toNodeID];
 
-        // Reset pointers before copying owned strings.
+        //Reset pointers before copying owned strings.
         newEdge->fromNode = NULL;
         newEdge->toNode = NULL;
         newEdge->reverseEdge = NULL;
