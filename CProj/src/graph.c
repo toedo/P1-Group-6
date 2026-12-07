@@ -770,17 +770,119 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             //Since you start with a DFS for the outgoing edges in Korasajus
             //(This could technically also be done with incoming edges first)
             if (nextEdge[top] < currentNode->amountOfIncomingEdges) {
+                Edge* edge = currentNode->outgoingEdges[nextEdge[top]];
+                nextEdge[top]++;
 
+                //If the current edge is invalid
+                if (edge == NULL || edge->fromNodeID != currentIndex || edge->toNodeID < 0 || edge->toNodeID >= n) {
+                    printf("Invalid outgoing adjacency node\n");
+                    return NULL; //TODO: Make some kinda cleanup. Right now there is memory not being freed
+                }
+
+                int nextNode = edge->toNodeID;
+
+                //If the next node hasn't been found yet, add it to the DFS stack
+                if (!isVisited[nextNode]) {
+
+                    isVisited[nextNode] = true;
+
+                    top++;
+
+                    stack[top] = nextNode;
+                    nextEdge[top] = 0;
+                }
+            } else {
+
+                //All outgoing edges have been explored, so now the finishing order is recorded
+                //(This is still inside the loop, so it happens iteratively)
+
+                finishOrder[orderCount] = currentIndex;
+                orderCount++;
+                top--;
             }
+        }
+    }
 
+    //Now we run the depth first search in "reverse" (using incoming edges"
+    //Segments that can like, reach each other in both segments are a strongly connected compoment (SCC)
+    memset(isVisited, 0, sizeof(bool) * (size_t)n); //We have to reset isVisited, since this is a new DFS
+    int largestSCCSize = 0;
+
+    for (int i = orderCount - 1; i >= 0; i--) {
+        int start = finishOrder[i];
+
+        //Current value in the stack is already in another SCC
+        if (isVisited[start]) {
+            continue;
         }
 
+        //We are setting up a DSF again here
+        int top = 0;
+        stack[top] = start;
+        isVisited[start] = true;
+        //However this time we are also preparing to count SCC size
+        int componentSize = 0;
+        componentNodes[componentSize++] = start;
 
+        while (top >= 0) {
+            int currentIndex = stack[top];
+            //Now we are going to be "eating" the stack to create SCC
+            top--;
+            const Node* currentNode = &originalGraph->nodes[currentIndex];
+
+            for (int j = 0; j < currentNode->amountOfIncomingEdges; j++) {
+                Edge* edge = currentNode->incomingEdges[j];
+
+                if (edge == NULL || edge->toNodeID != currentIndex || edge->fromNodeID < 0 || edge->fromNodeID >= n) {
+                    printf("Invalid incoming adjacency node\n");
+                    return NULL; //TODO: Make some kinda cleanup. Right now there is memory not being freed
+                }
+
+                int previousNode = edge->fromNodeID;
+                //Preventing backtracking
+                if (!isVisited[previousNode]) {
+                    //We throw it on the DFS stack
+                    isVisited[previousNode] = true;
+                    top++;
+                    stack[top] = previousNode;
+                    //And add it to an SCC
+                    componentNodes[componentSize] = previousNode;
+                    componentSize++;
+                }
+            }
+        }
+        //Once we are done traversing through all the possive SCC-nodes, we check if this component is
+        //larger than the previously discovered largest SCC
+        if (componentSize > largestSCCSize) {
+            largestSCCSize = componentSize;
+            //Reset array keeping track of indexes in largesSCC
+            memset(inLargestSCC, 0, sizeof(bool) * (size_t)n);
+            //For each node in this (now largest) SCC, add it to the inLargestSCC array
+            //Since theyre in the largest SCC
+            for (int j = 0; j < componentSize; j++) {
+
+                int nodeIndex = componentNodes[j];
+
+                inLargestSCC[nodeIndex] = true;
+            }
+        }
+    }
+    if (largestSCCSize = 0) {
+        printf("No non-isolated graph component found\n");
+        return NULL; //TODO: Cleanup
     }
     
 
-    //When the biggest strongly connected graph is identified with all the nodes
+    //When the biggest strongly connected graph is identified with all the nodes, count em up
+    
+
+
+
     //Then identify all the edges where both the to and from nodes are in the SCC, and add these to
+
+
+
+
     //Return the biggest connected component as a graph pointer
 
 }
