@@ -710,7 +710,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
     int* finishOrder = calloc(n, sizeof(int));
     int* stack = calloc(n, sizeof(int));
-    int* nextEdgeIndex = calloc(n, sizeof(int));
+    int* nextEdge = calloc(n, sizeof(int));
     int* componentNodes = calloc(n, sizeof(int));
 
     int* oldToNewNodeIndex = calloc(n, sizeof(int));
@@ -718,13 +718,13 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
     //Making sure memory was properly allocated
     if (isVisited == NULL || inLargestSCC || finishOrder == NULL ||
-        stack == NULL || nextEdgeIndex == NULL || componentNodes == NULL ||
+        stack == NULL || nextEdge == NULL || componentNodes == NULL ||
         oldToNewNodeIndex == NULL || oldToNewEdgeIndex == NULL) {
         free(isVisited);
         free(inLargestSCC);
         free(finishOrder);
         free(stack);
-        free(nextEdgeIndex);
+        free(nextEdge);
         free(componentNodes);
         free(oldToNewNodeIndex);
         free(oldToNewEdgeIndex);
@@ -735,9 +735,6 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     memset(inLargestSCC, false, sizeof(bool));
     memset(oldToNewNodeIndex, -1, sizeof(int) * n);
     memset(oldToNewEdgeIndex, -1, sizeof(int) * e);
-    //check if entire graph is strongly connect, if it is, simply return the graph
-    //if new node count = old node count, simply return this
-    //Oh wait this is basically done implicitly after the first iteration
 
     //Okay so like Kosarajus is like, fist a depth first search using outgoing edges
     //Afaik, this is like, the order / cost to traverse to a place? To like, prevent backtracking?
@@ -755,7 +752,28 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             continue;
         }
         //and then a depth first search using incoming edges?
+        //We start the depth first search for the current node by setting the top of the heap to 0
+        //(We are using indexes for all this)
+        int top = 0;
 
+        stack[top] = start; //The first element in the heap is the current start node
+        nextEdge[top] = 0; //This stored the index for the next outgoing / ingoing edge to check
+        isVisited[start] = true; //We mark the current node as visited, so we don't backtrack later
+
+        //While the current heap is non-empty
+        while (top >= 0) {
+            //We start the depth first search from the top of the stack
+            int currentIndex = stack[top];
+            const Node* currentNode = &originalGraph->nodes[currentIndex];
+
+            //We check if there are any outgoing edges left,
+            //Since you start with a DFS for the outgoing edges in Korasajus
+            //(This could technically also be done with incoming edges first)
+            if (nextEdge[top] < currentNode->amountOfIncomingEdges) {
+
+            }
+
+        }
 
 
     }
