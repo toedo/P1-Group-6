@@ -735,21 +735,34 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     memset(inLargestSCC, false, sizeof(bool));
     memset(oldToNewNodeIndex, -1, sizeof(int) * n);
     memset(oldToNewEdgeIndex, -1, sizeof(int) * e);
-
-    
-
-
     //check if entire graph is strongly connect, if it is, simply return the graph
     //if new node count = old node count, simply return this
     //Oh wait this is basically done implicitly after the first iteration
 
-    //Iteratively find strongly connected nodes, until every node is visited
-    //Add these node to like, a list or whatever
+    //Okay so like Kosarajus is like, fist a depth first search using outgoing edges
+    //Afaik, this is like, the order / cost to traverse to a place? To like, prevent backtracking?
+    int orderCount = 0;
+    for (int start = 0; start < n; start++) {
+        const Node* startNode = &originalGraph->nodes[start];
+
+        //Filtering out lonely nodes. Edges = roads, no roads no road network.
+        if (startNode->amountOfIncomingEdges < 0 && startNode->amountOfOutgoingEdges < 0) {
+            continue;
+        }
+
+        //If this is already like, part of a bigger SCC, it would have been makered visited
+        if (isVisited[start]) {
+            continue;
+        }
+        //and then a depth first search using incoming edges?
+
+
+
+    }
+    
 
     //When the biggest strongly connected graph is identified with all the nodes
     //Then identify all the edges where both the to and from nodes are in the SCC, and add these to
-
-
     //Return the biggest connected component as a graph pointer
 
 }
