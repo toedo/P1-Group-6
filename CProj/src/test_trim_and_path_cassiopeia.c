@@ -81,32 +81,57 @@ int main (int argc, char *argv[]) {
     UTMx_mMean /= cassiopeiaGraph->nodeCount;
     UTMy_mMean /= cassiopeiaGraph->nodeCount;
 
-    //Calculating the largest distance from a node to midpoint, this will be used to scale everything
-    double largestDistance = 0;
+    //Calculating the largest deviations
+    double minX = cassiopeiaGraph->nodes[0].UTMx_m;
+    double maxX = cassiopeiaGraph->nodes[0].UTMx_m;
+    double minY = cassiopeiaGraph->nodes[0].UTMy_m;
+    double maxY = cassiopeiaGraph->nodes[0].UTMy_m;
     for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
         Node* node = &cassiopeiaGraph->nodes[i];
-        double currentDistance = sqrt((node->UTMx_m)*(node->UTMx_m) + (node->UTMy_m)*(node->UTMy_m));
-        if (currentDistance > largestDistance) {
-            largestDistance = currentDistance;
-        }
+        if (node->UTMx_m < minX) minX = node->UTMx_m;
+        if (node->UTMx_m > maxX) maxX = node->UTMx_m;
+        if (node->UTMy_m < minY) minY = node->UTMy_m;
+        if (node->UTMy_m > maxY) maxY = node->UTMy_m;
     }
-    //TODO: Continue? Maybe
+    double centerX = (minX + maxX) / 2;
+    double centerY = (minY + maxY) / 2;
+    double graphWidth = maxX - minX;
+    double graphHeight = maxY - minY;
+    //Now we can simply subtract a node's UTM positon with the Mean values used as an offset
+    //And then divide the off-set position by the largest distance, essentially scaling it from
+    //0 (no distance to mean values) to 1 (largestDistance)
+    //And then multiplying this by the screen size in each direction
 
     const int screenWidth = 900;
     const int screenHeight = 900;
+    double padding = 20.0;
+    double availableWidth = screenWidth - 2.0 * padding;
+    double availableHeight = screenHeight - 2.0 * padding;
+
+    double scaleX = availableWidth / graphWidth;
+    double scaleY = availableHeight / graphHeight;
+
+    double scale = fmin(scaleX, scaleY);
     InitWindow(screenWidth, screenHeight, "Cassiopeia + East - W");
-    float rotation = 0.0f;
     SetTargetFPS(30);
 
     while (!WindowShouldClose()) {
         BeginDrawing();
 
         ClearBackground(RAYWHITE);
-        DrawText("some basic shapes available on raylib", 20, 20, 20, DARKGRAY);
+
+        for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
+            Node* node = &cassiopeiaGraph->nodes[i];
+            double screenX = (node->UTMx_m - centerX)*scale + screenWidth/2;
+            double screenY = -(node->UTMy_m - centerY)*scale + screenHeight/2;
+            DrawCircle(screenX, screenY, 2, BLUE);
+
+
+        }
+
 
         EndDrawing();
     }
-
     free(cassiopeiaGraph);
     free(path);
     return 0;
