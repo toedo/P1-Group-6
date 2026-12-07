@@ -675,6 +675,75 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
     return -1;
 }
 
+//TODO: This is a DCPP thing, move it to there
 int CalculateNodeImbalance(Node* node) {
     return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
+}
+
+void DrawGraph(const Graph* graph) {
+
+    //Calculating the largest deviations
+    double minX = graph->nodes[0].UTMx_m;
+    double maxX = graph->nodes[0].UTMx_m;
+    double minY = graph->nodes[0].UTMy_m;
+    double maxY = graph->nodes[0].UTMy_m;
+    for (int i = 0; i < graph->nodeCount; i++) {
+        Node* node = &graph->nodes[i];
+        if (node->UTMx_m < minX) minX = node->UTMx_m;
+        if (node->UTMx_m > maxX) maxX = node->UTMx_m;
+        if (node->UTMy_m < minY) minY = node->UTMy_m;
+        if (node->UTMy_m > maxY) maxY = node->UTMy_m;
+    }
+    //Finding the centers and max dimensions to determine
+    //which direction to scale after and the offsets required in UTM coordinates
+    double centerX = (minX + maxX) / 2;
+    double centerY = (minY + maxY) / 2;
+    double graphWidth = maxX - minX;
+    double graphHeight = maxY - minY;
+
+    //Screen / display settings, these can be changed to alter the view
+    const int screenWidth = 900;
+    const int screenHeight = 900;
+    const double padding = 10.0;
+    const Color nodeColor = BLUE;
+
+    //Translating the UTM coordinates to scalings compared to the screen size
+    double availableWidth = screenWidth - 2.0 * padding;
+    double availableHeight = screenHeight - 2.0 * padding;
+    double scaleX = availableWidth / graphWidth;
+    double scaleY = availableHeight / graphHeight;
+    //The smallest of the two scales is used to make sure everything is within the screen
+    //Only one scaling is used because otherwise
+    //it would be stretched out / warped in either width or height
+    double scale = fmin(scaleX, scaleY);
+    InitWindow(screenWidth, screenHeight, "Graph - Blue nodes and black edges");
+    SetTargetFPS(30);
+
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+
+        ClearBackground(RAYWHITE);
+
+        //Drawing all the nodes
+        for (int i = 0; i < graph->nodeCount; i++) {
+            Node* currentNode = &graph->nodes[i];
+            double fromX = (currentNode->UTMx_m - centerX)*scale + screenWidth/2;
+            double fromY = -(currentNode->UTMy_m - centerY)*scale + screenHeight/2;
+            DrawCircle(fromX, fromY, 2, nodeColor);
+
+            if (currentNode->amountOfOutgoingEdges == 0) continue;
+
+            for (int j = 0; j < currentNode->amountOfOutgoingEdges; j++) {
+
+                Node* toNode = currentNode->outgoingEdges[j]->toNode;
+                double toX = (toNode->UTMx_m - centerX)*scale + screenWidth/2;
+                double toY = -(toNode->UTMy_m - centerY)*scale + screenHeight/2;
+
+                //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
+                DrawLine(fromX, fromY, toX, toY, BLACK);
+            }
+
+        }
+        EndDrawing();
+    }
 }

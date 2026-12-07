@@ -49,6 +49,7 @@ int main (int argc, char *argv[])
     int linkResult = LinkNodesAndEdgesByLinearID(aalborgGraph);
     printf("LinkNodesAndEdgesByLinearID(aalborgGraph) gave the following result: %d\n",linkResult);
 
+    DrawGraph(aalborgGraph);
     //free all the memory
     printf("Attempting to free aalborgGraph\n");
     int freeResult = FreeGraph(aalborgGraph);

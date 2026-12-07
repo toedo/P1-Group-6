@@ -37,10 +37,14 @@ int main (int argc, char *argv[]) {
      * This is the part where we trim
      * (This is the part where we trims it)
      */
-    Vector2 point0 = (Vector2){9.956098867146762,57.0225985592961};
-    Vector2 point1 = (Vector2){10.00721121717937,57.02168357591078};
-    Vector2 point2 = (Vector2){10.006370726330475,57.00395132741809};
-    Vector2 point3 = (Vector2){9.952841965093862,56.99945972286572};
+    //57.01331999303618, 9.990505546854468
+    Vector2 point0 = (Vector2){9.990505546854468,57.01331999303618};
+    //57.01326105033794, 9.995350274775852
+    Vector2 point1 = (Vector2){9.995350274775852,57.01326105033794};
+    //57.0098274774626, 9.995584842609071
+    Vector2 point2 = (Vector2){9.995584842609071,57.0098274774626};
+    //57.01001905854705, 9.987420077678687
+    Vector2 point3 = (Vector2){9.987420077678687,57.01001905854705};
     Vector2* shape = calloc(4, sizeof(Vector2));
     shape[0] = point0;
     shape[1] = point1;
@@ -69,82 +73,7 @@ int main (int argc, char *argv[]) {
     double totalDistance = CalculatePathLength(path);
     printf("\nTotal distance: %.2f meters\n", totalDistance);
 
-    //TODO: Here would be a really cool place to use raylib
-    //
-    //Calculating the geographic midpoint for all the nodes and using this as a reference to draw all the nodes from
-    double UTMx_mMean = 0;
-    double UTMy_mMean = 0;
-    for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
-        UTMx_mMean += cassiopeiaGraph->nodes[i].UTMx_m;
-        UTMy_mMean += cassiopeiaGraph->nodes[i].UTMy_m;
-    }
-    UTMx_mMean /= cassiopeiaGraph->nodeCount;
-    UTMy_mMean /= cassiopeiaGraph->nodeCount;
-
-    //Calculating the largest deviations
-    double minX = cassiopeiaGraph->nodes[0].UTMx_m;
-    double maxX = cassiopeiaGraph->nodes[0].UTMx_m;
-    double minY = cassiopeiaGraph->nodes[0].UTMy_m;
-    double maxY = cassiopeiaGraph->nodes[0].UTMy_m;
-    for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
-        Node* node = &cassiopeiaGraph->nodes[i];
-        if (node->UTMx_m < minX) minX = node->UTMx_m;
-        if (node->UTMx_m > maxX) maxX = node->UTMx_m;
-        if (node->UTMy_m < minY) minY = node->UTMy_m;
-        if (node->UTMy_m > maxY) maxY = node->UTMy_m;
-    }
-    //Finding the centers and max dimensions to determine
-    //which direction to scale after and the offsets required in UTM coordinates
-    double centerX = (minX + maxX) / 2;
-    double centerY = (minY + maxY) / 2;
-    double graphWidth = maxX - minX;
-    double graphHeight = maxY - minY;
-
-    //Screen / display settings, these can be changed to alter the view
-    const int screenWidth = 900;
-    const int screenHeight = 900;
-    const double padding = 10.0;
-    const Color nodeColor = BLUE;
-
-    //Translating the UTM coordinates to scalings compared to the screen size
-    double availableWidth = screenWidth - 2.0 * padding;
-    double availableHeight = screenHeight - 2.0 * padding;
-    double scaleX = availableWidth / graphWidth;
-    double scaleY = availableHeight / graphHeight;
-    //The smallest of the two scales is used to make sure everything is within the screen
-    //Only one scaling is used because otherwise
-    //it would be stretched out / warped in either width or height
-    double scale = fmin(scaleX, scaleY);
-    InitWindow(screenWidth, screenHeight, "Cassiopeia + East - W");
-    SetTargetFPS(30);
-
-    while (!WindowShouldClose()) {
-        BeginDrawing();
-
-        ClearBackground(RAYWHITE);
-
-        //Drawing all the nodes
-        for (int i = 0; i < cassiopeiaGraph->nodeCount; i++) {
-            Node* currentNode = &cassiopeiaGraph->nodes[i];
-            double fromX = (currentNode->UTMx_m - centerX)*scale + screenWidth/2;
-            double fromY = -(currentNode->UTMy_m - centerY)*scale + screenHeight/2;
-            DrawCircle(fromX, fromY, 2, nodeColor);
-
-            if (currentNode->amountOfOutgoingEdges == 0) continue;
-
-            for (int j = 0; j < currentNode->amountOfOutgoingEdges; j++) {
-
-                Node* toNode = currentNode->outgoingEdges[j]->toNode;
-                double toX = (toNode->UTMx_m - centerX)*scale + screenWidth/2;
-                double toY = -(toNode->UTMy_m - centerY)*scale + screenHeight/2;
-
-                //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
-                DrawLine(fromX, fromY, toX, toY, BLACK);
-            }
-
-        }
-        EndDrawing();
-    }
+    DrawGraph(cassiopeiaGraph);
     free(cassiopeiaGraph);
     free(path);
     return 0;

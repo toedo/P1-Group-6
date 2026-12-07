@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "raylib.h"
+#include <math.h>
 
 typedef struct node Node;
 typedef struct edge Edge;
@@ -110,4 +111,5 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
 void RecalculateLinearID(Graph* graph);
 
 int CalculateNodeImbalance(Node* node);
+void DrawGraph(const Graph* graph);
 #endif //CPROJ_GRAPH_H
