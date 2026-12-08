@@ -520,11 +520,33 @@ Graph* MakeEulerian(Graph* graph) {
     if (graph->edgeCount > 0 && graph->edges == NULL) return graph; //Broken edges array
 
     //Copy graph
+    Graph* copy = CopyGraph(graph);
+    if (copy == NULL) return NULL; //Error when copying
+    int originalNodeCount = copy->nodeCount;
+    int originalEdgeCount = copy->edgeCount;
 
-    //Count surplus nodes into an array
+    //Count balance of nodes into an array
+    int* nodeBalances = calloc(originalNodeCount, sizeof(int));
+
+    for (int i = 0; i < originalNodeCount; i++) {
+        Node* node = &copy->nodes[i];
+        nodeBalances[i] = CalculateNodeImbalance(node);
+    }
+
+    //Allocate paths array here
 
     //While there are still surplus nodes
-    //Dijkstras to deficit node from surplus node
+    for (int i = 0; i < originalNodeCount; i++) {
+        //We are only going from surplus to deficit
+        if (nodeBalances[i] <= 0) {
+            continue;
+        }
+
+        //Dijkstras to deficit node from surplus node
+
+    }
+
+
 
     //Turn all the dijkstra paths into "duplicated" edges
         //Use DuplicateString here
