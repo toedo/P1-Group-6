@@ -3,7 +3,7 @@
 
 #include "csv_importer.h"
 #include "graph.h"
-//The pathfinding algorithms Djikstras and A* are (to a degree) interchangable (they use the same start and end nodes)
+//The pathfinding algorithms Djikstras and A* are (to a degree) interchangeable (they use the same start and end nodes)
 
 //Dijkstras algorithm, finds shortest path between two points
 Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph);
@@ -24,7 +24,7 @@ typedef struct
     Node* node;
 } heapEntry;
 
-typedef struct 
+typedef struct
 {
     int size;
     int capacity;
