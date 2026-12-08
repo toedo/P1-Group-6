@@ -7,6 +7,8 @@
 
 //Dijkstras algorithm, finds shortest path between two points
 Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph);
+//Dijkstras algorithm, modified for use in the larger Chinese Postman algorithm
+Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph)
 //The A* algorithm
 Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 
@@ -14,10 +16,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 //We do not necessarily know the end node, if its a eulerian circuit the start- and end node are identical.
 //It could also just be a complete random node somewhere
 Path ChinesePostman(Node* startNode, Graph* graph);
-
-//Find path allows us to interface between several different node to node pathfinding algorithms more easily
-Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* startNode, Node* endNode, Node* nodeArray, int nodeCount));
-
+int CalculateNodeImbalance(Node* node);
 //Structure of heaps (double because travel times have decimal values)
 typedef struct
 {

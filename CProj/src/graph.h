@@ -110,7 +110,6 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
 int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
 void RecalculateLinearID(Graph* graph);
 
-int CalculateNodeImbalance(Node* node);
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph);
 void DrawGraph(Graph* graph);
 #endif //CPROJ_GRAPH_H

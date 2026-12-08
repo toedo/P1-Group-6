@@ -1108,10 +1108,6 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     return newGraph;
 }
 
-int CalculateNodeImbalance(Node* node) {
-    return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
-}
-
 void DrawGraph(Graph* graph) {
 
     //Screen / display settings, these can be changed to alter the view

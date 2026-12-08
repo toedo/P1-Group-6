@@ -48,7 +48,6 @@ int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to p
         i = parent(i);
     }
     return 0;
-
 }
 
 void siftdown(minHeap *heap, int i) { //Sifts down the element at index i to maintain the minHeap property
@@ -132,13 +131,6 @@ int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array o
     return 0;
 }
 
-
-/*If this tries to use array indicies
- *without using the graph struct
- *(which stores the size of the nodes array and the size of the edges array)
- *this is going to cause problems
- *(most likely out-of-bounds memory read errors)
-*/
 Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
 {
     // Check if input is valid
@@ -306,6 +298,185 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
     return path;
 }
 
+//Helper function to calculate node imbalance
+int CalculateNodeImbalance(Node* node) {
+    //Deficit - more outgoing edges than incoming edges
+    //Surplus - more incoming edges than outgoing edges
+    return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
+}
+
+Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph) {
+    // Check if input is valid
+    if (surplusNode == NULL || graph == NULL || graph->nodes == NULL || graph->nodeCount <= 0) {
+        return NULL;
+    }
+
+    int nodeCount = graph->nodeCount; // Get the number of nodes in the graph
+
+    // Check if node IDs are valid
+    if (surplusNode->nodeID < 0 || surplusNode->nodeID >= nodeCount) {
+        return NULL;
+    }
+
+    minHeap heap; // Create a min-heap for Dijkstra's algorithm
+    int heapCapacity = nodeCount; // Initial capacity for the heap is set to the number of nodes
+    if (initHeap(&heap, heapCapacity) != 0) //Initializes heap
+    {
+        printf("Heap initialization failed");
+        return NULL;
+    }
+
+    //Array for each vertex (node)
+    //Stores the shortest route between start vertex d[s] and d[v]
+    //initial value is infinity
+    double *dist = malloc(nodeCount * sizeof(double));
+    //boolean array u[], checks to see if each vertex is marked
+    //initially all are unmarked (false)
+    bool *marked = malloc(nodeCount * sizeof(bool));
+    //Array of predecessor vertices
+    Edge **predEdge = malloc(nodeCount * sizeof(Edge*)); // Stores the edge used to reach each node in the shortest path
+
+    // Check if memory allocation was successful
+    if (dist == NULL || marked == NULL || predEdge == NULL){
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Initialize arrays
+    for (int i = 0; i < nodeCount; i++) {
+        marked[i] = false;
+        dist[i] = INFINITY;
+        predEdge[i] = NULL;
+    }
+
+    // Distance from start node to itself is 0
+    dist[surplusNode->nodeID] = 0;
+
+    // Push start node into the heap
+    if (push(&heap, 0, surplusNode) != 0) {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    Node* endNode = NULL;
+
+    // Dijkstra's algorithm
+    while (heap.size > 0)
+    {
+        heapEntry cur = pop(&heap); // Pop the node with the smallest distance from the heap
+        int u = cur.node->nodeID; // Get the node ID of the current node
+
+        if (marked[u] == true){continue;} //stops if node is marked since best route is found
+        marked[u] = true;
+
+        //TODO: Not necessarily the shortest path, simply the one we found the fastest
+        //if u is a deficit node, stop here
+        if (CalculateNodeImbalance(cur.node) < 0) {
+            endNode = cur.node;
+            break;
+        }
+
+        for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) { //For each outgoing edge of node, relax is called
+            Edge *curEdge = cur.node->outgoingEdges[i]; // Get the current outgoing edge
+
+            if (relax(&heap, dist, predEdge, marked, cur.node, curEdge, nodeCount) != 0) { // Relax the edge and check for errors
+                free(dist);
+                free(marked);
+                free(predEdge);
+                free(heap.entry);
+                return NULL;
+            }
+        }
+    }
+
+    // Check if end node was reached
+    if (endNode == NULL) {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL; // No path found
+    }
+
+    // Count the number of edges in the shortest path
+    int edgeCount = 0;
+    int current = endNode->nodeID; // Start from the end node and trace back to the start node using the predecessor edges
+    while (current != surplusNode->nodeID) { // While we haven't reached the start node
+        // Check that a predecessor edge exists
+        if (predEdge[current] == NULL || edgeCount >= nodeCount) { // Prevent infinite loop and check for valid predecessor
+            free(dist);
+            free(marked);
+            free(predEdge);
+            free(heap.entry);
+            return NULL; // No path found
+        }
+        Edge *e= predEdge[current]; // Get the edge that leads to the current node
+
+        current = e->fromNodeID; // Move to the predecessor node
+        edgeCount++; // Increment the edge count
+    }
+
+    //initialize path
+    Path *path = calloc(1, sizeof(Path));
+    if (path == NULL) {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    path->associatedGraph = graph; // Associate the path with the graph
+    path->edgesTraversed = edgeCount; // Set the number of edges traversed in the path
+    path->nodesTraversed = edgeCount + 1; // Set the number of nodes traversed in the path (edges + 1),
+                                          // because the number of nodes is always one more than the number of edges in a path
+
+    // Allocate memory for path edges and nodes
+    path->edges = malloc(edgeCount * sizeof(Edge*));
+    path->nodes = malloc((edgeCount + 1) * sizeof(Node*));
+
+    if ((edgeCount > 0 && path->edges == NULL) || (path->nodes == NULL)) { // Check for allocation failure
+        free(path->edges);
+        free(path->nodes);
+        free(path);
+
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Reconstruct path backwards, starting from end node
+    current = endNode->nodeID;
+
+    path->nodes[edgeCount] = endNode; // Last node is the end node
+
+    for (int i = edgeCount - 1; i >= 0; i--) { // Fill in the edges and nodes in reverse order
+        Edge *e = predEdge[current]; // Get the edge that leads to the current node
+
+        path->edges[i] = e; // Store the edge leading to the current node in the path
+
+        current = e->fromNodeID; // Move to the predecessor node
+        path->nodes[i] = &graph->nodes[current]; // Store the predecessor node in the path
+    }
+
+    //free allocated memory for temporary arrays
+    free(dist);
+    free(predEdge);
+    free(marked);
+    free(heap.entry);
+
+    //return the constructed path
+    return path;
+}
+
 double heuristic (Node* currentNode, Node* endNode)
 {
     //Not added yet for A star
@@ -314,23 +485,6 @@ double heuristic (Node* currentNode, Node* endNode)
 
 Path *AStar(Node* startNode, Node* endNode, Graph* graph)
 {
-
-}
-
-//A helper function for Dijkstra and AStar pathfinding
-Path* FindPath(Node* startNode, Node* endNode, Graph* graph, Path*(*ptr)(Node* startNode, Node* endNode, Node* nodeArray, int nodeCount))
-{
-    Node* nodes = graph->nodes;
-    int nodeCount = graph->nodeCount;
-
-    //Initializes path
-    Path* path = calloc(1, sizeof(Path));
-
-    //Check if input is valid
-    if (startNode == NULL || endNode == NULL || nodes == NULL || nodeCount <= 0)
-    {
-        return path;
-    }
 
 }
 
