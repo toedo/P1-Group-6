@@ -375,7 +375,6 @@ Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph) {
         if (marked[u] == true){continue;} //stops if node is marked since best route is found
         marked[u] = true;
 
-        //TODO: Not necessarily the shortest path, simply the one we found the fastest
         //if u is a deficit node, stop here
         if (CalculateNodeImbalance(cur.node) < 0) {
             endNode = cur.node;
@@ -512,5 +511,28 @@ double CalculatePathLength(const Path* path) {
         totalDistance += path->edges[i]->lengthM;
     }
     return totalDistance;
+}
+
+Graph* MakeEulerian(Graph* graph) {
+    if (graph == NULL) return NULL; //No graph
+    if (graph->nodeCount == 0 || graph->edgeCount == 0) return graph; //No edges or no nodes
+    if (graph->nodeCount > 0 && graph->nodes == NULL) return graph; //Broken nodes array
+    if (graph->edgeCount > 0 && graph->edges == NULL) return graph; //Broken edges array
+
+    //Copy graph
+
+    //Count surplus nodes into an array
+
+    //While there are still surplus nodes
+    //Dijkstras to deficit node from surplus node
+
+    //Turn all the dijkstra paths into "duplicated" edges
+        //Use DuplicateString here
+
+    //Reset adjacency arrays and node pointers and edge pointers
+
+    //Relink by IDs
+
+    //Return the now eulerian graph
 }
 

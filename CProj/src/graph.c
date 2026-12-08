@@ -676,7 +676,7 @@ int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
 }
 // Creates an independent copy of a string.
 // NULL input remains NULL.
-char* DuplicateStringForSCC(const char* original)
+char* DuplicateString(const char* original)
 {
     if (original == NULL) {
         return NULL;
@@ -1007,10 +1007,10 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         newEdge->OSMEdgeID = NULL;
 
         //copy strings
-        newEdge->roadName = DuplicateStringForSCC(originalEdge->roadName);
-        newEdge->roadType = DuplicateStringForSCC(originalEdge->roadType);
-        newEdge->linestringGeometry = DuplicateStringForSCC(originalEdge->linestringGeometry);
-        newEdge->OSMEdgeID = DuplicateStringForSCC(originalEdge->OSMEdgeID);
+        newEdge->roadName = DuplicateString(originalEdge->roadName);
+        newEdge->roadType = DuplicateString(originalEdge->roadType);
+        newEdge->linestringGeometry = DuplicateString(originalEdge->linestringGeometry);
+        newEdge->OSMEdgeID = DuplicateString(originalEdge->OSMEdgeID);
 
         if ((originalEdge->roadName != NULL && newEdge->roadName == NULL) ||
             (originalEdge->roadType != NULL && newEdge->roadType == NULL) ||
@@ -1176,3 +1176,5 @@ void DrawGraph(Graph* graph) {
         EndDrawing();
     }
 }
+
+
