@@ -525,31 +525,76 @@ Graph* MakeEulerian(Graph* graph) {
     int originalNodeCount = copy->nodeCount;
     int originalEdgeCount = copy->edgeCount;
 
-    //Count balance of nodes into an array
-    int* nodeBalances = calloc(originalNodeCount, sizeof(int));
+    //Allocate paths array here
+    int pathCount = 0;
+    Path* paths = NULL;
 
+    //Allocate and calculate initial node balances
+    int* nodeBalances = calloc(originalNodeCount, sizeof(int));
     for (int i = 0; i < originalNodeCount; i++) {
         Node* node = &copy->nodes[i];
         nodeBalances[i] = CalculateNodeImbalance(node);
     }
 
-    //Allocate paths array here
-
-    //While there are still surplus nodes
-    for (int i = 0; i < originalNodeCount; i++) {
-        //We are only going from surplus to deficit
-        if (nodeBalances[i] <= 0) {
-            continue;
+    while (1) {
+        //Check if there are any node imbalances left
+        bool imbalancesLeft = false;
+        for (int i = 0; i < originalNodeCount; i++) {
+            if (nodeBalances[i] == 0) {
+                imbalancesLeft = true;
+                break;
+            }
+        }
+        //There are no imbalances left to correct. Stop checking for this
+        if (!imbalancesLeft) {
+            break;
         }
 
-        //Dijkstras to deficit node from surplus node
 
+        //Loops over and corrects a node imbalance from each surplus node to a deficit node
+        for (int i = 0; i < originalNodeCount; i++) {
+            //We are only going from surplus to deficit
+            if (nodeBalances[i] <= 0) {
+                continue;
+            }
+
+            //Dijkstras to deficit node from surplus node
+            Path* balancingPath = DijkstrasToDeficitNode(&copy->nodes[i], copy);
+            if (balancingPath == NULL) {
+                printf("Fatal error in MakeEulerian when allocating path\n");
+                continue;
+            }
+            //Update all the values used to calculate the node imbalances
+            balancingPath->nodes[0]->amountOfOutgoingEdges++;
+            for (int j = 1; i < balancingPath->nodesTraversed-1; j++) {
+                balancingPath->nodes[j]->amountOfOutgoingEdges++;
+                balancingPath->nodes[j]->amountOfIncomingEdges++;
+            }
+            balancingPath->nodes[balancingPath->nodesTraversed-1].amountOfIncomingEdges++;
+
+            //Try to add the found path to paths-array
+            pathCount++;
+            Path* temp = realloc(paths, pathCount * sizeof(Path));
+            if (temp == NULL) {
+                printf("Fatal error in MakeEulerian when allocating new paths-array\n");
+                pathCount--;
+                continue;
+            }
+            paths = temp;
+            paths[pathCount-1] = *balancingPath;
+        }
+
+        
+        //Calculate the new node imbalances
+        for (int i = 0; i < originalNodeCount; i++) {
+            Node* node = &copy->nodes[i];
+            nodeBalances[i] = CalculateNodeImbalance(node);
+        }
     }
 
-
-
     //Turn all the dijkstra paths into "duplicated" edges
-        //Use DuplicateString here
+    //Use DuplicateString here
+
 
     //Reset adjacency arrays and node pointers and edge pointers
 
