@@ -8,7 +8,7 @@
 //Dijkstras algorithm, finds shortest path between two points
 Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph);
 //Dijkstras algorithm, modified for use in the larger Chinese Postman algorithm
-Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph)
+Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph);
 //The A* algorithm
 Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 
@@ -24,7 +24,7 @@ typedef struct
     Node* node;
 } heapEntry;
 
-typedef struct
+typedef struct 
 {
     int size;
     int capacity;
