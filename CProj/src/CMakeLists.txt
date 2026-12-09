@@ -55,3 +55,14 @@ target_link_libraries(cassiopeia PRIVATE
 
 add_executable(test_dijkstra test_dijkstra.c)
 target_link_libraries(test_dijkstra PRIVATE pathAlgorithms graph)
+
+# Testing DCPP
+add_executable(test_DCPP
+        test_directed_CPP.c
+)
+
+target_link_libraries(test_DCPP PRIVATE
+        csv_importer
+        graph
+        pathAlgorithms
+)
