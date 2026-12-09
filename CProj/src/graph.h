@@ -112,4 +112,5 @@ void RecalculateLinearID(Graph* graph);
 
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph);
 void DrawGraph(Graph* graph);
+char* DuplicateString(const char* original);
 #endif //CPROJ_GRAPH_H

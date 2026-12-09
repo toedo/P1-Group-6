@@ -305,7 +305,7 @@ int CalculateNodeImbalance(Node* node) {
     return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
 }
 
-Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph) {
+Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImbalances) {
     // Check if input is valid
     if (surplusNode == NULL || graph == NULL || graph->nodes == NULL || graph->nodeCount <= 0) {
         return NULL;
@@ -376,7 +376,7 @@ Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph) {
         marked[u] = true;
 
         //if u is a deficit node, stop here
-        if (CalculateNodeImbalance(cur.node) < 0) {
+        if (nodeImbalances[u] < 0) {
             endNode = cur.node;
             break;
         }
@@ -525,12 +525,27 @@ Graph* MakeEulerian(Graph* graph) {
     int originalNodeCount = copy->nodeCount;
     int originalEdgeCount = copy->edgeCount;
 
-    //Allocate paths array here
+    //Discard all the old paths
+    for (int i = 0; i < copy->pathCount; i++) {
+        free(copy->paths[i].edges);
+        free(copy->paths[i].nodes);
+    }
+    free(copy->paths);
+
+    copy->paths = NULL;
+    copy->pathCount = 0;
+
+    //Allocate balancing paths array here
     int pathCount = 0;
     Path* paths = NULL;
 
     //Allocate and calculate initial node balances
     int* nodeBalances = calloc(originalNodeCount, sizeof(int));
+    if (nodeBalances == NULL) {
+        FreeGraph(copy);
+        return NULL;
+    }
+
     for (int i = 0; i < originalNodeCount; i++) {
         Node* node = &copy->nodes[i];
         nodeBalances[i] = CalculateNodeImbalance(node);
@@ -559,38 +574,40 @@ Graph* MakeEulerian(Graph* graph) {
             }
 
             //Dijkstras to deficit node from surplus node
-            Path* balancingPath = DijkstrasToDeficitNode(&copy->nodes[i], copy);
+            Path* balancingPath = DijkstrasToDeficitNode(&copy->nodes[i], copy, nodeBalances);
             if (balancingPath == NULL) {
-                printf("Fatal error in MakeEulerian when allocating path\n");
-                continue;
+                printf("No reachable deficit node found!\n");
+
+                // Clean up before returning.
+                FreeGraph(copy);
+
+                return NULL;
             }
-            //Update all the values used to calculate the node imbalances
-            balancingPath->nodes[0]->amountOfOutgoingEdges++;
-            for (int j = 1; i < balancingPath->nodesTraversed-1; j++) {
-                balancingPath->nodes[j]->amountOfOutgoingEdges++;
-                balancingPath->nodes[j]->amountOfIncomingEdges++;
-            }
-            balancingPath->nodes[balancingPath->nodesTraversed-1]->amountOfIncomingEdges++;
 
             //Try to add the found path to paths-array
-            pathCount++;
-            Path* temp = realloc(paths, pathCount * sizeof(Path));
+            Path* temp = realloc(paths, (pathCount + 1) * sizeof(Path));
             if (temp == NULL) {
-                printf("Fatal error in MakeEulerian when allocating new paths-array\n");
-                pathCount--;
-                continue;
+                printf("Failed to allocate paths array\n");
+
+                free(balancingPath->edges);
+                free(balancingPath->nodes);
+                free(balancingPath);
+
+                FreeGraph(copy);
+                return NULL;
             }
             paths = temp;
-            paths[pathCount-1] = *balancingPath;
-        }
-
-        
-        //Calculate the new node imbalances
-        for (int i = 0; i < originalNodeCount; i++) {
-            Node* node = &copy->nodes[i];
-            nodeBalances[i] = CalculateNodeImbalance(node);
+            paths[pathCount] = *balancingPath;
+            free(balancingPath);
+            pathCount++;
+            //Update the node imbalances
+            int startID = paths[pathCount - 1].nodes[0]->nodeID;
+            int endID = paths[pathCount - 1].nodes[paths[pathCount - 1].nodesTraversed - 1]->nodeID;
+            nodeBalances[startID]--;
+            nodeBalances[endID]++;
         }
     }
+
 
     //Turn all the dijkstra paths into "duplicated" edges
     /*
@@ -603,27 +620,119 @@ Graph* MakeEulerian(Graph* graph) {
     }
     //No duplicated edges, no node imbalances were present
     if (numberOfDuplicateEdges == 0) {
+        free(paths);
+        free(nodeBalances);
         return copy;
     }
 
-    /*
-     * For each edge in each path
-     * Copy the edge into the new edges array, including making new string pointers
-     * Increment counter by 1
-     */
+    //The edges array will be re-allocated shortly, this would invalidate all the found paths, as such all
+    //the edge IDs that should be duplicated are stored, which will then be used to duplicate a new edge, update its edge ID
+    //and transfer over all the information
+    int* duplicateEdgeIDs = malloc(sizeof(int) * (size_t)numberOfDuplicateEdges);
+
+    if (duplicateEdgeIDs == NULL) {
+        FreeGraph(copy);
+        return NULL;
+    }
+
+    int index = 0;
+
+    for (int i = 0; i < pathCount; i++) {
+        for (int j = 0; j < paths[i].edgesTraversed; j++) {
+            duplicateEdgeIDs[index++] = paths[i].edges[j]->edgeID;
+        }
+    }
+    //We now no longer need the paths, as all the relevant data in there (the IDs of the duplicated edges)
+    //Has been transered into the duplicateEdgeIDs array
+    for (int i = 0; i < pathCount; i++) {
+        free(paths[i].edges);
+        free(paths[i].nodes);
+    }
+
+    free(paths);
+    paths = NULL;
+
+    free(nodeBalances);
+    nodeBalances = NULL;
+
+
     Edge* temp = realloc(copy->edges, sizeof(Edge) * (numberOfDuplicateEdges+originalEdgeCount));
     if (temp == NULL) {
         printf("Error in MakeEulerian when allocating new edges\n");
         return NULL;
     }
+    copy->edges = temp;
 
+    /*
+     * For each duplicated edge
+     * Copy the edge into the new edges array, including making new string pointers
+     * Increment counter by 1
+     */
+    int amountOfAddedEdges = 0;
 
+    for (int i = 0; i < numberOfDuplicateEdges; i++) {
+        Edge* originalEdge = &copy->edges[duplicateEdgeIDs[i]];
+        Edge* newEdge = &copy->edges[originalEdgeCount + amountOfAddedEdges];
+        memcpy(newEdge, originalEdge, sizeof(Edge));
+        int newEdgeID = originalEdgeCount + amountOfAddedEdges;
+        newEdge->edgeID = newEdgeID;
 
+        //Reset pointers.
+        newEdge->fromNode = NULL;
+        newEdge->toNode = NULL;
+        newEdge->reverseEdge = NULL;
 
+        newEdge->roadName = NULL;
+        newEdge->roadType = NULL;
+        newEdge->linestringGeometry = NULL;
+        newEdge->OSMEdgeID = NULL;
+
+        //Include this edge in the graph's owned array
+        //before allocating its strings, so FreeGraph can clean it up.
+        copy->edgeCount = newEdgeID + 1;
+
+        // Deep-copy strings.
+        newEdge->roadName = DuplicateString(originalEdge->roadName);
+        newEdge->roadType = DuplicateString(originalEdge->roadType);
+        newEdge->linestringGeometry = DuplicateString(originalEdge->linestringGeometry);
+        newEdge->OSMEdgeID = DuplicateString(originalEdge->OSMEdgeID);
+
+        if ((originalEdge->roadName != NULL && newEdge->roadName == NULL) ||
+            (originalEdge->roadType != NULL && newEdge->roadType == NULL) ||
+            (originalEdge->linestringGeometry != NULL &&
+             newEdge->linestringGeometry == NULL) ||
+            (originalEdge->OSMEdgeID != NULL && newEdge->OSMEdgeID == NULL)) {
+
+            printf("Failed to copy edge strings\n");
+
+            FreeGraph(copy);
+            free(duplicateEdgeIDs);
+
+            return NULL;
+            }
+
+        amountOfAddedEdges++;
+    }
     //Reset adjacency arrays and node pointers and edge pointers
+    for (int i = 0; i < copy->nodeCount; i++) {
+        Node* node = &copy->nodes[i];
+        free(node->incomingEdges);
+        free(node->outgoingEdges);
+        node->incomingEdges = NULL;
+        node->outgoingEdges = NULL;
+        node->amountOfIncomingEdges = 0;
+        node->amountOfOutgoingEdges = 0;
+    }
+
 
     //Relink by IDs
+    if (LinkNodesAndEdgesByLinearID(copy) != 0) {
+        printf("Failed to link nodes and edges by linear ID in MakeEulerian\n");
+        return NULL;
+    }
+    //TODO: Verify the graph was actually made eulerian
 
     //Return the now eulerian graph
+    return copy;
 }
 
