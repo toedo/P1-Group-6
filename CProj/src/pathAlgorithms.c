@@ -747,8 +747,11 @@ Graph* MakeEulerian(Graph* graph) {
         printf("Error when making graph eulerian");
         return NULL;
     }
+}
+
+Path* Hierholzers(Graph* graph) {
 
 
-
+    return NULL;
 }
 
