@@ -512,7 +512,7 @@ double CalculatePathLength(const Path* path) {
     }
     return totalDistance;
 }
-
+//This does make a graph eulerian, but it does not guarantee it being the minimum-cost flow problem solution
 Graph* MakeEulerian(Graph* graph) {
     if (graph == NULL) return NULL; //No graph
     if (graph->nodeCount == 0 || graph->edgeCount == 0) return graph; //No edges or no nodes
@@ -730,9 +730,25 @@ Graph* MakeEulerian(Graph* graph) {
         printf("Failed to link nodes and edges by linear ID in MakeEulerian\n");
         return NULL;
     }
-    //TODO: Verify the graph was actually made eulerian
 
-    //Return the now eulerian graph
-    return copy;
+    bool isEulerian = true;
+    for (int i = 0; i < copy->nodeCount; i++) {
+        Node* node = &copy->nodes[i];
+        if (CalculateNodeImbalance(node) != 0) {
+            isEulerian = false;
+            break;
+        }
+    }
+    if (isEulerian) {
+        //Return the now eulerian graph
+        return copy;
+    } else {
+        //For some reason the graph wasn't strongly connected. Oh No.
+        printf("Error when making graph eulerian");
+        return NULL;
+    }
+
+
+
 }
 
