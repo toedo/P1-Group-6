@@ -540,7 +540,7 @@ Graph* MakeEulerian(Graph* graph) {
         //Check if there are any node imbalances left
         bool imbalancesLeft = false;
         for (int i = 0; i < originalNodeCount; i++) {
-            if (nodeBalances[i] == 0) {
+            if (nodeBalances[i] != 0) {
                 imbalancesLeft = true;
                 break;
             }
@@ -570,7 +570,7 @@ Graph* MakeEulerian(Graph* graph) {
                 balancingPath->nodes[j]->amountOfOutgoingEdges++;
                 balancingPath->nodes[j]->amountOfIncomingEdges++;
             }
-            balancingPath->nodes[balancingPath->nodesTraversed-1].amountOfIncomingEdges++;
+            balancingPath->nodes[balancingPath->nodesTraversed-1]->amountOfIncomingEdges++;
 
             //Try to add the found path to paths-array
             pathCount++;
@@ -593,7 +593,31 @@ Graph* MakeEulerian(Graph* graph) {
     }
 
     //Turn all the dijkstra paths into "duplicated" edges
-    //Use DuplicateString here
+    /*
+     * Count the amount of added edges
+     * Use this to make one big re-alloc of the edges array
+     */
+    int numberOfDuplicateEdges = 0;
+    for (int i = 0; i < pathCount; i++) {
+        numberOfDuplicateEdges += paths[i].edgesTraversed;
+    }
+    //No duplicated edges, no node imbalances were present
+    if (numberOfDuplicateEdges == 0) {
+        return copy;
+    }
+
+    /*
+     * For each edge in each path
+     * Copy the edge into the new edges array, including making new string pointers
+     * Increment counter by 1
+     */
+    Edge* temp = realloc(copy->edges, sizeof(Edge) * (numberOfDuplicateEdges+originalEdgeCount));
+    if (temp == NULL) {
+        printf("Error in MakeEulerian when allocating new edges\n");
+        return NULL;
+    }
+
+
 
 
     //Reset adjacency arrays and node pointers and edge pointers
