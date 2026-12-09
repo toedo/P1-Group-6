@@ -750,6 +750,19 @@ Graph* MakeEulerian(Graph* graph) {
 }
 
 Path* Hierholzers(Graph* graph) {
+    //This should use a linked list to temporary store the path,
+    //then at the very end transfer it to a Path and then return that Path
+
+    //Loop start
+    //While there are edges not yet visit by the Hierholzer path... (otherwise break the loop)
+    //Find a new starting node from the Hierholzer path that has unvisited edges
+    //Continue down that route, marking the traversed edges as visited, until you return to the starting node
+    //Splice this smaller loop into the bigger Hierholzer path
+    //Go back to the start of the loop
+
+    //Turn the linked list into a Path
+
+    //Return the path
 
 
     return NULL;

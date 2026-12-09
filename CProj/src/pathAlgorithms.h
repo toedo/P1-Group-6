@@ -15,7 +15,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 //Implementation of the chinese postman problem
 //We do not necessarily know the end node, if its a eulerian circuit the start- and end node are identical.
 //It could also just be a complete random node somewhere
-Path ChinesePostman(Node* startNode, Graph* graph);
+Path* ChinesePostman(Node* startNode, Graph* graph);
 int CalculateNodeImbalance(Node* node);
 //Structure of heaps (double because travel times have decimal values)
 typedef struct
@@ -46,4 +46,5 @@ void heapEntrySwap(heapEntry *a, heapEntry *b);
 int PrintPathToConsole(const Path* path);
 double CalculatePathLength(const Path* path);
 Graph* MakeEulerian(Graph* graph);
+Path* Hierholzers(Graph* graph):
 #endif
