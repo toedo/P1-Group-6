@@ -763,7 +763,7 @@ Path* Hierholzers(Graph* graph) {
         graph->nodes == NULL || graph->edges == NULL) {
         printf("Invalid graph in Hierholzers\n");
         return NULL;
-    }
+        }
 
     //This should use a linked list to temporary store the path,
     //then at the very end transfer it to a Path and then return that Path
@@ -772,28 +772,76 @@ Path* Hierholzers(Graph* graph) {
     //Link list return path
     LinkPath* resultPath = calloc(1, sizeof(LinkPath));
 
-
     //This keeps track of visited edges to prevent backtracking
     //gives fast and easy lookup, no need to loop through some crazy linked lists
     bool* visitedEdges = calloc(graph->edgeCount, sizeof(bool));
+    bool everyEdgeVisited = false;
 
-    //Loop start
-    //While there are edges not yet visit by the Hierholzer path... (otherwise break the loop)
-    //Find a new starting node from the Hierholzer path that has unvisited edges
-    //Continue down that route, marking the traversed edges as visited, until you return to the starting node
-    //Splice this smaller loop into the bigger Hierholzer path
-    //Go back to the start of the loop
+    //set up the first node in the LinkPath resultPath
+    resultPath->node = &graph->nodes[0];
+    resultPath->nextLink = resultPath;
+    resultPath->predLink = resultPath;
+    resultPath->outgoingEdge = graph->nodes[0].outgoingEdges[0]; //FIXME: Might be a little wonky?
+
+    //While there are edges not yet visit by the Hierholzer path...
+    while (!everyEdgeVisited) {
+        //Find a new starting node from the Hierholzer path (result path) that has unvisited edges
+        //This becomes the start of a new currentPath
+        LinkPath* currentLink = resultPath;
+        bool hasUnvisitedEdge = false;
+        while (!hasUnvisitedEdge) {
+            Node* curNode = currentLink->node;
+            Edge* outgoing = NULL;
+            //Identify if curNode has any unvisited edges
+            for (int i = 0; i < curNode->amountOfOutgoingEdges; i++) {
+                if (visitedEdges[curNode->outgoingEdges[i]->edgeID] != true) {
+                    hasUnvisitedEdge = true;
+                    outgoing = curNode->outgoingEdges[i];
+                    break;
+                }
+            }
+
+            if (hasUnvisitedEdge) {
+                //Make this the start of a new currentPath
+                currentPath = currentLink;
+                break;
+            } else {
+                currentLink = currentLink->nextLink;
+            }
+        }
+
+        //Continue down currentPath route, marking the traversed edges as visited, until you return to the starting node
+        bool isBackToStart = false;
+
+        //Splice this smaller loop into the bigger Hierholzer path
+
+
+
+        //Check if every edge has been visited
+        everyEdgeVisited = true;
+        for (int i = 0; i < graph->edgeCount; i++) {
+            if (visitedEdges[i] == false) {
+                everyEdgeVisited = false;
+                break;
+            }
+        }
+        //Reset currentPath since it has now been "emptied" into Hierholzer
+        currentPath->predLink = NULL;
+        currentPath->node = NULL;
+        currentPath->outgoingEdge = NULL;
+        currentPath->nextLink = NULL;
+    }
 
     //Turn the linked list into a Path
     Path* returnPath = NULL;
     //Since we know how many edges there are in the whole graph
     //And we know that each edge is visited exactly once
     //This hopefully makes it relatively easy to allocate the returnPath
-    
+
     //Loop through linked list and add each individual piece to returnPats
 
     //Free visitedEdges array
-    //Free all the linked lists
+    //We only need to free the LinkPath for resultPath because every LinkPath will be contained in it
     //Return the path
     return returnPath;
 }
