@@ -791,7 +791,7 @@ Path* Hierholzers(Graph* graph) {
         bool hasUnvisitedEdge = false;
         while (!hasUnvisitedEdge) {
             Node* curNode = currentLink->node;
-            Edge* outgoing = NULL;
+            Edge* outgoing = NULL; 
             //Identify if curNode has any unvisited edges
             for (int i = 0; i < curNode->amountOfOutgoingEdges; i++) {
                 if (visitedEdges[curNode->outgoingEdges[i]->edgeID] != true) {
@@ -804,6 +804,8 @@ Path* Hierholzers(Graph* graph) {
             if (hasUnvisitedEdge) {
                 //Make this the start of a new currentPath
                 currentPath = currentLink;
+                //Insert outgoing(edge) here?
+                currentPath->outgoingEdge = outgoing; //TODO: Verify if this is right
                 break;
             } else {
                 currentLink = currentLink->nextLink;
@@ -811,11 +813,26 @@ Path* Hierholzers(Graph* graph) {
         }
 
         //Continue down currentPath route, marking the traversed edges as visited, until you return to the starting node
-        bool isBackToStart = false;
+        bool currentPathIsLoop = false;
+        //Maybe we could recycle currentLink here?
+        LinkPath* curLink = currentPath;
+        while (!currentPathIsLoop) {
+            //mark curLink outgoingEdge as visited
+            visitedEdges[curLink->outgoingEdge->edgeID] = true;
 
-        //Splice this smaller loop into the bigger Hierholzer path
+            //check if the current path has reached back to the start
+            //If the "unclosed" edge goes back to currentPath.node, we have a loop
+            if (curLink->outgoingEdge->toNode == currentPath->node) {
+                currentPathIsLoop = true;
+                //Do anything else?
+            }
+            if (currentPathIsLoop) {
+                //Splice this smaller loop into the bigger Hierholzer path
+                break;
+            }
+            //Otherwise, go to the first unvisited outgoing edge from curLink
 
-
+        }
 
         //Check if every edge has been visited
         everyEdgeVisited = true;
