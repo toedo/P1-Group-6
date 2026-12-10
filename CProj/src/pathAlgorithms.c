@@ -854,7 +854,7 @@ Path* Hierholzers(Graph* graph) {
             visitedCount++;
 
             //check if the current path has reached back to the start
-            if (nextOutgoing->toNode == curLink->node) {
+            if (nextOutgoing->toNode == currentPath->node) {
 
                 currentPathIsLoop = true;
 
@@ -907,6 +907,7 @@ Path* Hierholzers(Graph* graph) {
             }
             if (nextOutgoing == NULL) {
                 printf("Could not complete the current Eulerian loop\n");
+                printf("Curlink node id is: %d\n", curLink->node->nodeID);
                 return NULL;
             }
         }
