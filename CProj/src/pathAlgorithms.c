@@ -787,6 +787,7 @@ Path* Hierholzers(Graph* graph) {
     resultPath->node = &graph->nodes[0];
     resultPath->nextLink = resultPath;
     resultPath->predLink = resultPath;
+    resultPath->outgoingEdge = resultPath->node->outgoingEdges[0];
 
     //While there are edges not yet visit by the Hierholzer path...
     while (!everyEdgeVisited) {
@@ -862,16 +863,9 @@ Path* Hierholzers(Graph* graph) {
         }
         //push currentPath into resultPath here?
         //Loop origin becomes the new exit
-        LinkPath* curpPred = currentPath->predLink;
-        LinkPath* oriPred = loopOrigin->predLink;
-        loopOrigin->nextLink->predLink = loopOrigin;
-        loopOrigin->predLink = curpPred;
-        curpPred->nextLink = loopOrigin;
-        currentPath->predLink = oriPred;
-
-
-
-
+        currentPath->predLink = loopOrigin->predLink;
+        curLink->nextLink = loopOrigin;
+        loopOrigin->predLink = curLink;
 
         //Check if every edge has been visited
         everyEdgeVisited = true;
