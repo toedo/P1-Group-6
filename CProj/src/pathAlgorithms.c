@@ -925,14 +925,45 @@ Path* Hierholzers(Graph* graph) {
     //Since we know how many edges there are in the whole graph
     //And we know that each edge is visited exactly once
     //This hopefully makes it relatively easy to allocate the returnPath
-    Path* returnPath = NULL;
+    Path* retPath = calloc(1, sizeof(Path));
+    if (retPath == NULL) {
+        printf("Error when allocating memory in Hierholzers\n");
+        return NULL;
+    }
+    retPath->edges = calloc(graph->edgeCount, sizeof(Edge*));
+    retPath->nodes = calloc(graph->edgeCount+1, sizeof(Node*));
+    if (retPath->nodes == NULL || retPath->edges == NULL) {
+        printf("Error when allocating memory in Hierholzers\n");
+        return NULL;
+    }
+    retPath->associatedGraph = graph;
+    retPath->edgesTraversed = graph->edgeCount;
+    retPath->nodesTraversed = graph->edgeCount+1;
+    LinkPath* currentlyAdding = resultPath;
+    //Loop through linked list and add each individual piece to returnPaths
+    for (int i = 0; i < graph->edgeCount; i++) {
+        retPath->edges[i] = currentlyAdding->outgoingEdge;
+        retPath->nodes[i] = currentlyAdding->node;
 
-    //Loop through linked list and add each individual piece to returnPats
+        currentlyAdding = currentlyAdding->nextLink;
+    }
+
+    //Add the final node (the destination of the last edge)
+    retPath->nodes[graph->edgeCount] = retPath->edges[graph->edgeCount - 1]->toNode;
+
+    //Freeing
+    LinkPath* nextToFree = resultPath->nextLink;
+    for (int i = 0; i < graph->edgeCount-1; i++) {
+        LinkPath* freeing = nextToFree;
+        nextToFree = nextToFree->nextLink;
+        free(freeing);
+    }
+    free(resultPath);
 
     //Free visitedEdges array
     free(visitedEdges);
     //We only need to free the LinkPath for resultPath because every LinkPath will be contained in it
     //Return the path
-    return returnPath;
+    return retPath;
 }
 
