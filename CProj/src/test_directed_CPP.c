@@ -52,7 +52,12 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
     FreeGraph(uniLSCC);
-
+    Path* DCPPS = Hierholzers(eulerianuniLSCC);
+    if (DCPPS == NULL) {
+        printf("Error allocating DCPPS\n");
+        exit(EXIT_FAILURE);
+    }
+    PrintPathToConsole(DCPPS);
     
     FreeGraph(eulerianuniLSCC);
     return 0;
