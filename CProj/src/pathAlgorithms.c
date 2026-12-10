@@ -778,6 +778,8 @@ Path* Hierholzers(Graph* graph) {
     bool* visitedEdges = calloc(graph->edgeCount, sizeof(bool));
     bool everyEdgeVisited = false;
 
+    int visitedCount = 0;
+
     if (currentPath == NULL || resultPath == NULL || visitedEdges == NULL) {
         printf("Error when allocating memory in Hierholzers\n");
         return NULL;
@@ -787,17 +789,20 @@ Path* Hierholzers(Graph* graph) {
     resultPath->node = &graph->nodes[0];
     resultPath->nextLink = resultPath;
     resultPath->predLink = resultPath;
-    resultPath->outgoingEdge = resultPath->node->outgoingEdges[0];
+    resultPath->outgoingEdge = NULL;
 
     //While there are edges not yet visit by the Hierholzer path...
     while (!everyEdgeVisited) {
         //Find a new starting node from the Hierholzer path (result path) that has unvisited edges
         //This becomes the start of a new currentPath
+
         LinkPath* currentLink = resultPath;
         bool hasUnvisitedEdge = false;
-        while (!hasUnvisitedEdge) {
+        Edge* outgoing = NULL;
+
+        do {
             Node* curNode = currentLink->node;
-            Edge* outgoing = NULL;
+
             //Identify if curNode has any unvisited edges
             for (int i = 0; i < curNode->amountOfOutgoingEdges; i++) {
                 if (visitedEdges[curNode->outgoingEdges[i]->edgeID] != true) {
@@ -808,65 +813,103 @@ Path* Hierholzers(Graph* graph) {
             }
 
             if (hasUnvisitedEdge) {
-                //Make this the start of a new currentPath
-                currentPath = currentLink;
-                //Insert outgoing(edge) here?
-                currentPath->outgoingEdge = outgoing; //TODO: Verify if this is right
                 break;
-            } else {
-                currentLink = currentLink->nextLink;
             }
+            currentLink = currentLink->nextLink;
+        } while (!hasUnvisitedEdge);
+        if (!hasUnvisitedEdge) {
+            everyEdgeVisited = true;
+            break;
         }
+        //Start of new currentPath
+        currentPath = currentLink;
 
+        bool initialLoop = (visitedCount == 0);
+
+        //Take a copy of currentPath here, to save the predLink and nextLink?
+        LinkPath* loopOrigin = NULL;
+
+
+
+        if (!initialLoop) {
+            loopOrigin = calloc(1, sizeof(LinkPath));
+            if (loopOrigin == NULL) {
+                printf("Error when allocating memory in Hierholzers\n");
+                return NULL;
+            }
+            memcpy(loopOrigin, currentPath, sizeof(LinkPath));
+
+        }
         //Continue down currentPath route, marking the traversed edges as visited, until you return to the starting node
         bool currentPathIsLoop = false;
-        //Maybe we could recycle currentLink here?
         LinkPath* curLink = currentPath;
-        //Take a copy of currentPath here, to save the predLink and nextLink?
-        LinkPath* loopOrigin = calloc(1, sizeof(LinkPath));
-        memcpy(loopOrigin, curLink, sizeof(LinkPath));
+        Edge* nextOutgoing = outgoing;
+
         while (!currentPathIsLoop) {
+            //This is the outgoing edge we went through
+            curLink->outgoingEdge = nextOutgoing;
+
             //mark curLink outgoingEdge as visited
             visitedEdges[curLink->outgoingEdge->edgeID] = true;
+            visitedCount++;
 
             //check if the current path has reached back to the start
-            //If the "unclosed" edge goes back to currentPath.node, we have a loop
-            if (curLink->outgoingEdge->toNode == currentPath->node) {
+            if (nextOutgoing->toNode == curLink->node) {
+
                 currentPathIsLoop = true;
-                curLink->nextLink = currentPath;
-                currentPath->predLink = curLink;
-                //Do anything else?
-                //Pretty sure we don't want to change the predEdge of currentPath here?
-            }
-            if (currentPathIsLoop) {
-                //Splice this smaller loop into the bigger Hierholzer path?
-                break;
-            }
-            //Otherwise, go to the first unvisited outgoing edge from curLink
-            for (int i = 0; i < curLink->node->amountOfOutgoingEdges; i++) {
-                if (visitedEdges[curLink->node->outgoingEdges[i]->edgeID] == false) {
-                    LinkPath* link = calloc(1, sizeof(LinkPath));
-                    if (link == NULL) {
-                        printf("Error when allocating link in Hierholzers\n");
-                        return NULL;
+
+                if (initialLoop) {
+                    //Since its the initial loop we dont need to "stitch it in", we can just close it now
+                    curLink->nextLink = currentPath;
+                    currentPath->predLink = curLink;
+                } else {
+
+                    // Connect the end of the new loop to loopOrigin.
+                    curLink->nextLink = loopOrigin;
+                    loopOrigin->predLink = curLink;
+
+                    // Special case: a loop consisting of one self-loop.
+                    if (curLink == currentPath) {
+                        currentPath->nextLink = loopOrigin;
                     }
 
-                    curLink->nextLink = link;
-                    curLink->outgoingEdge = curLink->node->outgoingEdges[i];
-
-                    link->predLink = curLink;
-                    link->node = curLink->outgoingEdge->toNode;
+                    // Restore the predecessor relationship of the
+                    // original successor.
+                    loopOrigin->nextLink->predLink = loopOrigin;
                 }
+
+                break;
             }
 
+            //The loop hasnt reached back to the start
+            //So we create the next link
+            LinkPath* link = calloc(1, sizeof(LinkPath));
+            if (link == NULL) {
+                printf("Error when allocating memory in Hierholzers\n");
+                return NULL;
+            }
 
+            //The new link is the destination of the old edge
+            link->node = nextOutgoing->toNode;
+            link->predLink = curLink;
+
+            curLink->nextLink = link;
+            curLink = link;
+
+            nextOutgoing = NULL;
+            for (int i = 0; i < curLink->node->amountOfOutgoingEdges; i++) {
+                if (!visitedEdges[curLink->node->outgoingEdges[i]->edgeID]) {
+                    //We found an outgoing edge from the current link that hasnt been visited
+                    nextOutgoing = curLink->node->outgoingEdges[i];
+                    break;
+
+                }
+            }
+            if (nextOutgoing == NULL) {
+                printf("Could not complete the current Eulerian loop\n");
+                return NULL;
+            }
         }
-        //push currentPath into resultPath here?
-        //Loop origin becomes the new exit
-        currentPath->predLink = loopOrigin->predLink;
-        curLink->nextLink = loopOrigin;
-        loopOrigin->predLink = curLink;
-
         //Check if every edge has been visited
         everyEdgeVisited = true;
         for (int i = 0; i < graph->edgeCount; i++) {
@@ -875,11 +918,6 @@ Path* Hierholzers(Graph* graph) {
                 break;
             }
         }
-        //Reset currentPath since it has now been "emptied" into Hierholzer
-        currentPath->predLink = NULL;
-        currentPath->node = NULL;
-        currentPath->outgoingEdge = NULL;
-        currentPath->nextLink = NULL;
     }
 
     //Turn the linked list into a Path
