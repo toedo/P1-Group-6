@@ -46,5 +46,5 @@ void heapEntrySwap(heapEntry *a, heapEntry *b);
 int PrintPathToConsole(const Path* path);
 double CalculatePathLength(const Path* path);
 Graph* MakeEulerian(Graph* graph);
-Path* Hierholzers(Graph* graph):
+Path* Hierholzers(Graph* graph);
 #endif

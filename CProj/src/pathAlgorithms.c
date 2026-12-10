@@ -748,10 +748,34 @@ Graph* MakeEulerian(Graph* graph) {
         return NULL;
     }
 }
+typedef struct lp LinkPath;
+typedef struct lp {
+
+    LinkPath* predLink;
+    Node* node;
+    Edge* outgoingEdge;
+    LinkPath* nextLink;
+
+}LinkPath;
 
 Path* Hierholzers(Graph* graph) {
+    if (graph == NULL || graph->edgeCount <= 0 || graph->nodeCount <= 0 ||
+        graph->nodes == NULL || graph->edges == NULL) {
+        printf("Invalid graph in Hierholzers\n");
+        return NULL;
+    }
+
     //This should use a linked list to temporary store the path,
     //then at the very end transfer it to a Path and then return that Path
+    //Linked list current path
+    LinkPath* currentPath = calloc(1, sizeof(LinkPath));
+    //Link list return path
+    LinkPath* resultPath = calloc(1, sizeof(LinkPath));
+
+
+    //This keeps track of visited edges to prevent backtracking
+    //gives fast and easy lookup, no need to loop through some crazy linked lists
+    bool* visitedEdges = calloc(graph->edgeCount, sizeof(bool));
 
     //Loop start
     //While there are edges not yet visit by the Hierholzer path... (otherwise break the loop)
@@ -761,10 +785,16 @@ Path* Hierholzers(Graph* graph) {
     //Go back to the start of the loop
 
     //Turn the linked list into a Path
+    Path* returnPath = NULL;
+    //Since we know how many edges there are in the whole graph
+    //And we know that each edge is visited exactly once
+    //This hopefully makes it relatively easy to allocate the returnPath
+    
+    //Loop through linked list and add each individual piece to returnPats
 
+    //Free visitedEdges array
+    //Free all the linked lists
     //Return the path
-
-
-    return NULL;
+    return returnPath;
 }
 
