@@ -752,6 +752,7 @@ typedef struct lp LinkPath;
 typedef struct lp {
 
     LinkPath* predLink;
+
     Node* node;
     Edge* outgoingEdge;
     LinkPath* nextLink;
@@ -777,11 +778,15 @@ Path* Hierholzers(Graph* graph) {
     bool* visitedEdges = calloc(graph->edgeCount, sizeof(bool));
     bool everyEdgeVisited = false;
 
+    if (currentPath == NULL || resultPath == NULL || visitedEdges == NULL) {
+        printf("Error when allocating memory in Hierholzers\n");
+        return NULL;
+    }
+
     //set up the first node in the LinkPath resultPath
     resultPath->node = &graph->nodes[0];
     resultPath->nextLink = resultPath;
     resultPath->predLink = resultPath;
-    resultPath->outgoingEdge = graph->nodes[0].outgoingEdges[0]; //FIXME: Might be a little wonky?
 
     //While there are edges not yet visit by the Hierholzer path...
     while (!everyEdgeVisited) {
@@ -791,7 +796,7 @@ Path* Hierholzers(Graph* graph) {
         bool hasUnvisitedEdge = false;
         while (!hasUnvisitedEdge) {
             Node* curNode = currentLink->node;
-            Edge* outgoing = NULL; 
+            Edge* outgoing = NULL;
             //Identify if curNode has any unvisited edges
             for (int i = 0; i < curNode->amountOfOutgoingEdges; i++) {
                 if (visitedEdges[curNode->outgoingEdges[i]->edgeID] != true) {
@@ -816,6 +821,9 @@ Path* Hierholzers(Graph* graph) {
         bool currentPathIsLoop = false;
         //Maybe we could recycle currentLink here?
         LinkPath* curLink = currentPath;
+        //Take a copy of currentPath here, to save the predLink and nextLink?
+        LinkPath* loopOrigin = calloc(1, sizeof(LinkPath));
+        memcpy(loopOrigin, curLink, sizeof(LinkPath));
         while (!currentPathIsLoop) {
             //mark curLink outgoingEdge as visited
             visitedEdges[curLink->outgoingEdge->edgeID] = true;
@@ -824,15 +832,46 @@ Path* Hierholzers(Graph* graph) {
             //If the "unclosed" edge goes back to currentPath.node, we have a loop
             if (curLink->outgoingEdge->toNode == currentPath->node) {
                 currentPathIsLoop = true;
+                curLink->nextLink = currentPath;
+                currentPath->predLink = curLink;
                 //Do anything else?
+                //Pretty sure we don't want to change the predEdge of currentPath here?
             }
             if (currentPathIsLoop) {
-                //Splice this smaller loop into the bigger Hierholzer path
+                //Splice this smaller loop into the bigger Hierholzer path?
                 break;
             }
             //Otherwise, go to the first unvisited outgoing edge from curLink
+            for (int i = 0; i < curLink->node->amountOfOutgoingEdges; i++) {
+                if (visitedEdges[curLink->node->outgoingEdges[i]->edgeID] == false) {
+                    LinkPath* link = calloc(1, sizeof(LinkPath));
+                    if (link == NULL) {
+                        printf("Error when allocating link in Hierholzers\n");
+                        return NULL;
+                    }
+
+                    curLink->nextLink = link;
+                    curLink->outgoingEdge = curLink->node->outgoingEdges[i];
+
+                    link->predLink = curLink;
+                    link->node = curLink->outgoingEdge->toNode;
+                }
+            }
+
 
         }
+        //push currentPath into resultPath here?
+        //Loop origin becomes the new exit
+        LinkPath* curpPred = currentPath->predLink;
+        LinkPath* oriPred = loopOrigin->predLink;
+        loopOrigin->nextLink->predLink = loopOrigin;
+        loopOrigin->predLink = curpPred;
+        curpPred->nextLink = loopOrigin;
+        currentPath->predLink = oriPred;
+
+
+
+
 
         //Check if every edge has been visited
         everyEdgeVisited = true;
@@ -850,14 +889,16 @@ Path* Hierholzers(Graph* graph) {
     }
 
     //Turn the linked list into a Path
-    Path* returnPath = NULL;
+
     //Since we know how many edges there are in the whole graph
     //And we know that each edge is visited exactly once
     //This hopefully makes it relatively easy to allocate the returnPath
+    Path* returnPath = NULL;
 
     //Loop through linked list and add each individual piece to returnPats
 
     //Free visitedEdges array
+    free(visitedEdges);
     //We only need to free the LinkPath for resultPath because every LinkPath will be contained in it
     //Return the path
     return returnPath;
