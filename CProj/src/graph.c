@@ -1,6 +1,5 @@
 #include "graph.h"
 
-//TODO: Just rewrite the whole function man
 /**
  * Creates a new graph, that is a subset of originalGraph, which is inside a polygon
  * defined by an array of raylib Vector2 points. Then returns this new graph.
@@ -11,7 +10,7 @@
  * @param pointCount The number of Vector2 points.
  * @return Returns a graph where all the nodes are inside the polygon defined by the points array.
  */
-Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount) {
+Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, const int pointCount) {
 
     // Validate input
     if (originalGraph == NULL || points == NULL || pointCount < 3) {
@@ -26,7 +25,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         printf("Failed to allocate memory for new graph");
         exit(EXIT_FAILURE);
     }
-    printf("TGBP: Original vs copied graph: \n");
+    printf("Trim Graph By Polygon: Original vs copied graph: \n");
     printf("Original graph: %d nodes, %d edges\n",
     originalGraph->nodeCount, originalGraph->edgeCount);
 
@@ -36,11 +35,11 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
 
     // Store the original counts before replacing the arrays
     int originalNodeCount = newGraph->nodeCount;
-    int originalEdgeCount = newGraph->edgeCount;
+    const int originalEdgeCount = newGraph->edgeCount;
 
     //Delete paths from newGraph
     for (int i = 0; i < newGraph->pathCount; i++) {
-        Path* path = &newGraph->paths[i];
+        const Path* path = &newGraph->paths[i];
         free(path->edges);
         free(path->nodes);
     }
@@ -137,9 +136,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
 
     //For each edge, check if both it's to-node and from-node are inside the defined bounds
     for (int i = 0; i < newGraph->edgeCount; i++) {
-        Edge* edge = &newGraph->edges[i];
-        int toNodeIndex = -1;
-        int fromNodeIndex = -1;
+        const Edge* edge = &newGraph->edges[i];
 
         //If there are no nodes just skip it, skip everything.
         if (numberOfTrimmedNodes == 0) {
@@ -147,16 +144,16 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         }
         //checking if the nodes were added to the array of nodes that were inside the shape
         //Finding both node array indexes
-        toNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes-1, edge->toNodeID);
-        fromNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes-1, edge->fromNodeID);
+        const int toNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes - 1, edge->toNodeID);
+        const int fromNodeIndex = binarySearchForNodeID(trimmedNodes, 0, numberOfTrimmedNodes - 1, edge->fromNodeID);
 
         if (toNodeIndex == -1 || fromNodeIndex == -1) {
             continue; //Skips to next iteration since the to-node or from-node wasn't found
         }
         //Loop will only reach here if both the to-node and the from-node is present
         //Copies edge into the array of edges inside the shape
-        int newIndex = numberOfTrimmedEdges;
-        int newCount = newIndex + 1;
+        const int newIndex = numberOfTrimmedEdges;
+        const int newCount = newIndex + 1;
 
         Edge* temp = realloc(trimmedEdges, sizeof(Edge) * newCount);
         if (temp == NULL) {
@@ -210,9 +207,10 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
         }
 
         int oldReverseID = originalEdge->reverseEdgeID;
-        //The original graph assumes reverseEdgeID corresponds to the original edge array index
+        //The original graph assumes reverseEdgeID corresponds to the original edge array index.
         //Here we are just verifying that the reverse edge exists and was retained properly
-        //(As far as I know reverse Edges should ALWAYS be retained, this is just a precaution in case something bad happened)
+        //(As far as I know reverse Edges should ALWAYS be retained,
+        //this is just a precaution in case something bad happened)
         if (oldReverseID < 0 || oldReverseID >= originalEdgeCount || oldToNewEdgeIndex[oldReverseID] == -1) {
             printf("Error: A retained edge has no retained reverse edge\n");
             exit(EXIT_FAILURE);
@@ -256,13 +254,8 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int point
     newGraph->nodeCount = numberOfTrimmedNodes;
     newGraph->edgeCount = numberOfTrimmedEdges;
 
-    // The graph now owns these arrays
-    trimmedNodes = NULL;
-    trimmedEdges = NULL;
-
     // The mapping is no longer needed
     free(oldToNewEdgeIndex);
-    oldToNewEdgeIndex = NULL;
 
     //Todo:
     // Rebuild all node and edge pointers
@@ -303,7 +296,7 @@ void RecalculateLinearID(Graph* graph) {
 
         //for each of the matching edges',
         //update toNodeID and fromNodeID
-        //to the current array index of the current node (0, 1.. nodeCount)
+        //to the current array index of the current node (0, 1... nodeCount)
         for (int j = 0; j < graph->edgeCount; j++) {
             Edge* edge = &graph->edges[j];
             if (edge->fromNodeID == node->nodeID) {
@@ -388,7 +381,7 @@ Graph* CopyGraph(const Graph* originalGraph) {
     //
     for (int i = 0; i < newGraph->edgeCount; i++) {
         Edge* newEdge = &newEdges[i]; //New edge to put the data in and add the correct pointers to
-        Edge* referenceEdge = &originalGraph->edges[i]; //The "original edge
+        const Edge* referenceEdge = &originalGraph->edges[i]; //The "original edge"
 
         //To and from node pointers
         newEdge->fromNode = &newGraph->nodes[newEdge->fromNodeID];
@@ -642,7 +635,7 @@ int AppendIncomingEdgeToNode(Edge* edge, Node* node) {
  * @param targetNodeID The nodeID being search for.
  * @return Returns the array index of the first node found to have the targeted NodeID.
  */
-int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID)
+int binarySearchForNodeID(const Node* nodes, int left, int right, int targetNodeID)
 {
     // While there are still nodes left to be searched through
     while (left <= right)
@@ -695,7 +688,7 @@ char* DuplicateString(const char* original)
     return copy;
 }
 
-//This is basically implemented using a version of Kojarajus algorithm
+//This is basically implemented using a version of Kosaraju's algorithm
 //Which like, identifies strongly connected graph components
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
@@ -748,7 +741,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         free(componentNodes);
         free(oldToNewNodeIndex);
         free(oldToNewEdgeIndex);
-        printf("Failed to allocate memory for Kosarajus");
+        printf("Failed to allocate memory for Kosaraju's algorithm");
         return NULL;
     }
     memset(isVisited, false, sizeof(bool));
@@ -756,7 +749,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     memset(oldToNewNodeIndex, -1, sizeof(int) * n);
     memset(oldToNewEdgeIndex, -1, sizeof(int) * e);
 
-    //Okay so like Kosarajus is like, fist a depth first search using outgoing edges
+    //Okay so like Kosaraju's is like, fist a depth first search using outgoing edges
     //Afaik, this is like, the order / cost to traverse to a place? To like, prevent backtracking?
     int orderCount = 0;
     for (int start = 0; start < n; start++) {
@@ -767,7 +760,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             continue;
         }
 
-        //If this is already like, part of a bigger SCC, it would have been makered visited
+        //If this is already like, part of a bigger SCC, it would have been marked visited
         if (isVisited[start]) {
             continue;
         }
@@ -787,7 +780,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             const Node* currentNode = &originalGraph->nodes[currentIndex];
 
             //We check if there are any outgoing edges left,
-            //Since you start with a DFS for the outgoing edges in Korasajus
+            //Since you start with a DFS for the outgoing edges in Kosaraju's
             //(This could technically also be done with incoming edges first)
             if (nextEdge[top] < currentNode->amountOfOutgoingEdges) {
                 Edge* edge = currentNode->outgoingEdges[nextEdge[top]];
@@ -824,7 +817,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     }
 
     //Now we run the depth first search in "reverse" (using incoming edges"
-    //Segments that can like, reach each other in both segments are a strongly connected compoment (SCC)
+    //Segments that can like, reach each other in both segments are a strongly connected component (SCC)
     memset(isVisited, 0, sizeof(bool) * (size_t)n); //We have to reset isVisited, since this is a new DFS
     int largestSCCSize = 0;
 
@@ -871,14 +864,14 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
                 }
             }
         }
-        //Once we are done traversing through all the possive SCC-nodes, we check if this component is
+        //Once we are done traversing through all the possible SCC-nodes, we check if this component is
         //larger than the previously discovered largest SCC
         if (componentSize > largestSCCSize) {
             largestSCCSize = componentSize;
             //Reset array keeping track of indexes in largesSCC
             memset(inLargestSCC, 0, sizeof(bool) * (size_t)n);
             //For each node in this (now largest) SCC, add it to the inLargestSCC array
-            //Since theyre in the largest SCC
+            //Since they're in the largest SCC
             for (int j = 0; j < componentSize; j++) {
 
                 int nodeIndex = componentNodes[j];
@@ -892,7 +885,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         return NULL; //TODO: Cleanup
     }
 
-    //THIS IS WHERE KOSAJARUS ENDS
+    //This is where Kosaraju's algorithm ends
 
     //When the biggest strongly connected graph is identified with all the nodes, count em up
     int newNodeCount = 0;
@@ -1136,7 +1129,7 @@ void DrawGraph(Graph* graph) {
     double graphWidth = maxX - minX;
     double graphHeight = maxY - minY;
 
-    //Translating the UTM coordinates to scalings compared to the screen size
+    //Translating the UTM coordinates to scalars compared to the screen size
     double availableWidth = screenWidth - 2.0 * padding;
     double availableHeight = screenHeight - 2.0 * padding;
     double scaleX = availableWidth / graphWidth;
@@ -1156,20 +1149,20 @@ void DrawGraph(Graph* graph) {
         //Drawing all the nodes
         for (int i = 0; i < graph->nodeCount; i++) {
             Node* currentNode = &graph->nodes[i];
-            double fromX = (currentNode->UTMx_m - centerX)*scale + screenWidth/2;
-            double fromY = -(currentNode->UTMy_m - centerY)*scale + screenHeight/2;
-            DrawCircle(fromX, fromY, 2, nodeColor);
+            const double fromX = (currentNode->UTMx_m - centerX)*scale + (float)screenWidth/2;
+            const double fromY = -(currentNode->UTMy_m - centerY)*scale + (float)screenHeight/2;
+            DrawCircle((int)fromX, (int)fromY, 2, nodeColor);
 
             if (currentNode->amountOfOutgoingEdges == 0) continue;
 
             for (int j = 0; j < currentNode->amountOfOutgoingEdges; j++) {
 
                 Node* toNode = currentNode->outgoingEdges[j]->toNode;
-                double toX = (toNode->UTMx_m - centerX)*scale + screenWidth/2;
-                double toY = -(toNode->UTMy_m - centerY)*scale + screenHeight/2;
+                const double toX = (toNode->UTMx_m - centerX)*scale + (float)screenWidth/2;
+                const double toY = -(toNode->UTMy_m - centerY)*scale + (float)screenHeight/2;
 
                 //DrawLine(int startPosX, int startPosY, int endPosX, int endPosY, Color color)
-                DrawLine(fromX, fromY, toX, toY, edgeColor);
+                DrawLine((int)fromX, (int)fromY, (int)toX, (int)toY, edgeColor);
             }
 
         }

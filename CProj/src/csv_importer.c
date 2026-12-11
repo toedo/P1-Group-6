@@ -14,7 +14,7 @@ void LoadNodesFromCSVToGraph(FILE* nodesCSV, Graph* graph) {
     char c = '-';
     while (c != '\n') {
         printf("%c", c);
-        c = fgetc(nodesCSV);
+        c = fgetc(nodesCSV); // NOLINT(*-narrowing-conversions)
     }
     printf("\n");
 
@@ -61,7 +61,7 @@ void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph) {
     char c = '-';
     while (c != '\n') {
         printf("%c", c);
-        c = fgetc(edgesCSV);
+        c = fgetc(edgesCSV); // NOLINT(*-narrowing-conversions)
     }
     printf("\n");
     //edge struct for holding and formatting data while its being imported
@@ -79,14 +79,12 @@ void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph) {
     char OSMEdgeIDBuffer[MAX_STR_BUFFER];
 
     int i = 0;
-    int fieldsRead;
-    long position = 0;
-    //The number before the scansets, except for the isOnewayBuffer in the fscanf
+    //The number before the scan-sets, except for the isOnewayBuffer in the file-scan-formatted
     //should be the size of MAX_STR_BUFFER - 1
     //edge_id,u,v,length_m,speed_kmh,travel_time_s,priority,route,name,road_type,oneway,reverse_edge_id,geometry,osm_edge_id
     while (1) {
 
-        position = ftell(edgesCSV);
+        const long position = ftell(edgesCSV);
 
         // Read the first 8 fields, ending immediately after routeNumber
         //This is done because many roads, such as highway off-ramps have no name
@@ -114,33 +112,33 @@ void LoadEdgesFromCSVToGraph(FILE* edgesCSV, Graph* graph) {
         }
 
         /*
-         * Roadname
+         * Road name
          */
 
-        int c = fgetc(edgesCSV);
-        if (c == EOF) {
+        int ch = fgetc(edgesCSV);
+        if (ch == EOF) {
             printf("Unexpected end of edge CSV\n");
             exit(EXIT_FAILURE);
         }
-        if (c == ',') {
+        if (ch == ',') {
             // Empty road name.
             roadNameBuffer[0] = '\0';
         } else {
-            //It wasnt a comma, so we have to unget a character to prevent the first letter of the roadname
-            //from getting "eaten" by the fgetc
-            ungetc(c, edgesCSV);
+            //It wasn't a comma, so we have to unget a character to prevent the first letter of the road name
+            //from getting "eaten" by the file-get-character
+            ungetc(ch, edgesCSV);
 
-            //Now we simply try to read the roadname by itself, because this was the thing causing issues before
-            //Hopefully there arent issues with the other string bits
-            //We are basically just splitting the old, big, fscanf into smaller pieces that are used differently
-            //depending on if there is a roadname or not
+            //Now we simply try to read the road name by itself, because this was the thing causing issues before
+            //Hopefully there aren't issues with the other string bits
+            //We are basically just splitting the old, big, file-scan-formatted into smaller pieces that are used differently
+            //depending on if there is a road name or not
             if (fscanf(edgesCSV, "%255[^,]", roadNameBuffer) != 1) {
                 printf("Failed to parse road name\n");
                 printf("Edge csv position: %ld\n", position);
                 exit(EXIT_FAILURE);
             }
-            // Consume the comma after the road name.
-            //TODO: Maybe this doesnt have to be done explicitly, check if it can be moved into above fscanf
+            //Consume the comma after the road name
+            //TODO: Maybe this can be done in the above code block where the road name is scanned in
             if (fgetc(edgesCSV) != ',') {
                 printf("Expected comma after road name\n");
                 exit(EXIT_FAILURE);

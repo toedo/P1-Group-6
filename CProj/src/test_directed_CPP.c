@@ -22,10 +22,10 @@ int main(int argc, char *argv[]) {
     printf("LinkNodesAndEdgesByLinearID(aalborgGraph) gave the following result: %d\n",linkResult);
 
     //University Area
-    Vector2 point0 = (Vector2){9.956098867146762,57.0225985592961};
-    Vector2 point1 = (Vector2){10.00721121717937,57.02168357591078};
-    Vector2 point2 = (Vector2){10.006370726330475,57.00395132741809};
-    Vector2 point3 = (Vector2){9.952841965093862,56.99945972286572};
+    Vector2 point0 = (Vector2){9.956098867146762,57.0225985592961}; // NOLINT(*-narrowing-conversions)
+    Vector2 point1 = (Vector2){10.00721121717937,57.02168357591078}; // NOLINT(*-narrowing-conversions)
+    Vector2 point2 = (Vector2){10.006370726330475,57.00395132741809}; // NOLINT(*-narrowing-conversions)
+    Vector2 point3 = (Vector2){9.952841965093862,56.99945972286572}; // NOLINT(*-narrowing-conversions)
     Vector2* shape = calloc(4, sizeof(Vector2));
     shape[0] = point0;
     shape[1] = point1;
@@ -46,19 +46,19 @@ int main(int argc, char *argv[]) {
     }
     FreeGraph(uniGraph);
 
-    Graph* eulerianuniLSCC = MakeEulerian(uniLSCC);
-    if (eulerianuniLSCC == NULL) {
-        printf("Error allocating eulerianuniLSCC\n");
+    Graph* eulerianUniLSCC = MakeEulerian(uniLSCC);
+    if (eulerianUniLSCC == NULL) {
+        printf("Error allocating eulerianUniLSCC\n");
         exit(EXIT_FAILURE);
     }
     FreeGraph(uniLSCC);
-    Path* DCPPS = Hierholzers(eulerianuniLSCC);
+    Path* DCPPS = Hierholzer(eulerianUniLSCC);
     if (DCPPS == NULL) {
         printf("Error allocating DCPPS\n");
         exit(EXIT_FAILURE);
     }
     PrintPathToConsole(DCPPS);
     
-    FreeGraph(eulerianuniLSCC);
+    FreeGraph(eulerianUniLSCC);
     return 0;
 }

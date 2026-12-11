@@ -106,8 +106,8 @@ int LinkNodesAndEdgesByLinearID(Graph* graph);
 int AppendOutgoingEdgeToNode(Edge* edge, Node* node);
 int AppendIncomingEdgeToNode(Edge* edge, Node* node);
 
-Graph* TrimGraphByPolygon(const Graph* originalGraph, Vector2* points, int pointCount);
-int binarySearchForNodeID(Node* nodes, int left, int right, int targetNodeID);
+Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, const int pointCount);
+int binarySearchForNodeID(const Node* nodes, int left, int right, int targetNodeID);
 void RecalculateLinearID(Graph* graph);
 
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph);

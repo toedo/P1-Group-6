@@ -93,7 +93,7 @@ int main(void)
     Node* endNode = &graph->nodes[3];
 
     // Run Dijkstra
-    Path* path = Dijkstras(startNode, endNode, graph);
+    Path* path = Dijkstra(startNode, endNode, graph);
 
     if (path == NULL) {
         printf("Dijkstra failed to find a path!\n");

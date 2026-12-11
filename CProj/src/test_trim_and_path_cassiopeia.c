@@ -59,7 +59,7 @@ int main (int argc, char *argv[]) {
     Node* endNode = &cassiopeiaGraph->nodes[cassiopeiaGraph->nodeCount-1];
 
     //This part here is basically the same as it is in test_dijkstra.c
-    Path* path = Dijkstras(startNode, endNode, cassiopeiaGraph);
+    Path* path = Dijkstra(startNode, endNode, cassiopeiaGraph);
     if (path == NULL) {
         printf("No path found!\n");
         exit(EXIT_FAILURE);

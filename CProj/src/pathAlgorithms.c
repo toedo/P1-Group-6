@@ -43,14 +43,14 @@ int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to p
     heap->entry[i].dist = dist; //the input distance is assigned to the new element
     heap->entry[i].node = node; //Same with input node
 
-    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) { //Swaps entry with it's parent until minHeap property is kept
+    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) { //Swaps entry with its parent until minHeap property is kept
         heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]); //Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
         i = parent(i);
     }
     return 0;
 }
 
-void siftdown(minHeap *heap, int i) { //Sifts down the element at index i to maintain the minHeap property
+static void siftdown(const minHeap *heap, int i) { //Sifts down the element at index i to maintain the minHeap property
     while (1) {
         int l = leftChild(i), r = rightChild(i), smallest = i;
         if (l < heap->size && heap->entry[l].dist < heap->entry[smallest].dist) {smallest = l;} //If left child is inside the heap size and smaller than it's parent, l is assigned as smallest
@@ -78,8 +78,8 @@ heapEntry pop(minHeap *heap)     //Pops entry, deletes root by replacing it with
 // It updates the distance to v if a shorter path is found through u, 
 // and adds the updated distance to the min-heap for further exploration.
 
-int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array of pointers to edges, used to store the edge used to reach each node in the shortest path
-          bool *marked, Node *u, Edge *e, int nodeCount) {
+static int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array of pointers to edges, used to store the edge used to reach each node in the shortest path
+                 const bool *marked, const Node *u, Edge *e, const int nodeCount) {
 
     if (u == NULL) {
     return -1;
@@ -131,7 +131,7 @@ int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array o
     return 0;
 }
 
-Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
+Path *Dijkstra(Node *startNode, Node *endNode, Graph* graph)
 {
     // Check if input is valid
     if (startNode == NULL || endNode == NULL || graph == NULL || graph->nodes == NULL || graph->nodeCount <= 0) {
@@ -201,7 +201,7 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
         if (marked[u] == true){continue;} //stops if node is marked since best route is found
         marked[u] = true;
 
-        if (u == endNode->nodeID){break;} //Stops if at endnode
+        if (u == endNode->nodeID){break;} //Stops if at endNode
 
         for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) { //For each outgoing edge of node, relax is called
             Edge *curEdge = cur.node->outgoingEdges[i]; // Get the current outgoing edge
@@ -299,13 +299,13 @@ Path *Dijkstras(Node *startNode, Node *endNode, Graph* graph)
 }
 
 //Helper function to calculate node imbalance
-int CalculateNodeImbalance(Node* node) {
+int CalculateNodeImbalance(const Node* node) {
     //Deficit - more outgoing edges than incoming edges
     //Surplus - more incoming edges than outgoing edges
     return node->amountOfIncomingEdges - node->amountOfOutgoingEdges;
 }
 
-Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImbalances) {
+Path *DijkstraToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImbalances) {
     // Check if input is valid
     if (surplusNode == NULL || graph == NULL || graph->nodes == NULL || graph->nodeCount <= 0) {
         return NULL;
@@ -476,17 +476,6 @@ Path *DijkstrasToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImb
     return path;
 }
 
-double heuristic (Node* currentNode, Node* endNode)
-{
-    //Not added yet for A star
-    return 0;
-}
-
-Path *AStar(Node* startNode, Node* endNode, Graph* graph)
-{
-
-}
-
 int PrintPathToConsole(const Path* path) {
     if (path == NULL) {
         printf("No path to print. Path pointer is NUll!\n");
@@ -573,8 +562,8 @@ Graph* MakeEulerian(Graph* graph) {
                 continue;
             }
 
-            //Dijkstras to deficit node from surplus node
-            Path* balancingPath = DijkstrasToDeficitNode(&copy->nodes[i], copy, nodeBalances);
+            //Dijkstra's to deficit node from surplus node
+            Path* balancingPath = DijkstraToDeficitNode(&copy->nodes[i], copy, nodeBalances);
             if (balancingPath == NULL) {
                 printf("No reachable deficit node found!\n");
 
@@ -643,18 +632,15 @@ Graph* MakeEulerian(Graph* graph) {
         }
     }
     //We now no longer need the paths, as all the relevant data in there (the IDs of the duplicated edges)
-    //Has been transered into the duplicateEdgeIDs array
+    //Has been transferred into the duplicateEdgeIDs array
     for (int i = 0; i < pathCount; i++) {
         free(paths[i].edges);
         free(paths[i].nodes);
     }
 
     free(paths);
-    paths = NULL;
 
     free(nodeBalances);
-    nodeBalances = NULL;
-
 
     Edge* temp = realloc(copy->edges, sizeof(Edge) * (numberOfDuplicateEdges+originalEdgeCount));
     if (temp == NULL) {
@@ -671,7 +657,7 @@ Graph* MakeEulerian(Graph* graph) {
     int amountOfAddedEdges = 0;
 
     for (int i = 0; i < numberOfDuplicateEdges; i++) {
-        Edge* originalEdge = &copy->edges[duplicateEdgeIDs[i]];
+        const Edge* originalEdge = &copy->edges[duplicateEdgeIDs[i]];
         Edge* newEdge = &copy->edges[originalEdgeCount + amountOfAddedEdges];
         memcpy(newEdge, originalEdge, sizeof(Edge));
         int newEdgeID = originalEdgeCount + amountOfAddedEdges;
@@ -743,7 +729,7 @@ Graph* MakeEulerian(Graph* graph) {
         //Return the now eulerian graph
         return copy;
     } else {
-        //For some reason the graph wasn't strongly connected. Oh No.
+        //For some reason the graph wasn't strongly connected.
         printf("Error when making graph eulerian");
         return NULL;
     }
@@ -759,10 +745,10 @@ typedef struct lp {
 
 }LinkPath;
 
-Path* Hierholzers(Graph* graph) {
+Path* Hierholzer(Graph* graph) {
     if (graph == NULL || graph->edgeCount <= 0 || graph->nodeCount <= 0 ||
         graph->nodes == NULL || graph->edges == NULL) {
-        printf("Invalid graph in Hierholzers\n");
+        printf("Invalid graph in Hierholzer's\n");
         return NULL;
         }
 
@@ -781,7 +767,7 @@ Path* Hierholzers(Graph* graph) {
     int visitedCount = 0;
 
     if (currentPath == NULL || resultPath == NULL || visitedEdges == NULL) {
-        printf("Error when allocating memory in Hierholzers\n");
+        printf("Error when allocating memory in Hierholzer's\n");
         return NULL;
     }
 
@@ -791,9 +777,9 @@ Path* Hierholzers(Graph* graph) {
     resultPath->predLink = resultPath;
     resultPath->outgoingEdge = NULL;
 
-    //While there are edges not yet visit by the Hierholzer path...
+    //While there are edges not yet visit by the path generated by Hierholzer's algorithm
     while (!everyEdgeVisited) {
-        //Find a new starting node from the Hierholzer path (result path) that has unvisited edges
+        //Find a new starting node from the result path that has unvisited edges
         //This becomes the start of a new currentPath
 
         LinkPath* currentLink = resultPath;
@@ -818,13 +804,12 @@ Path* Hierholzers(Graph* graph) {
             currentLink = currentLink->nextLink;
         } while (!hasUnvisitedEdge);
         if (!hasUnvisitedEdge) {
-            everyEdgeVisited = true;
             break;
         }
         //Start of new currentPath
         currentPath = currentLink;
 
-        bool initialLoop = (visitedCount == 0);
+        const bool initialLoop = (visitedCount == 0);
 
         //Take a copy of currentPath here, to save the predLink and nextLink?
         LinkPath* loopOrigin = NULL;
@@ -834,7 +819,7 @@ Path* Hierholzers(Graph* graph) {
         if (!initialLoop) {
             loopOrigin = calloc(1, sizeof(LinkPath));
             if (loopOrigin == NULL) {
-                printf("Error when allocating memory in Hierholzers\n");
+                printf("Error when allocating memory in Hierholzer's\n");
                 return NULL;
             }
             memcpy(loopOrigin, currentPath, sizeof(LinkPath));
@@ -856,7 +841,7 @@ Path* Hierholzers(Graph* graph) {
             if (nextOutgoing->toNode == currentPath->node) {
 
                 if (initialLoop) {
-                    //Since its the initial loop we dont need to "stitch it in", we can just close it now
+                    //Since it's the initial loop we don't need to "stitch it in", we can just close it now
                     curLink->nextLink = currentPath;
                     currentPath->predLink = curLink;
                 } else {
@@ -865,7 +850,7 @@ Path* Hierholzers(Graph* graph) {
                     curLink->nextLink = loopOrigin;
                     loopOrigin->predLink = curLink;
 
-                    //a loop consisting of one self-loop (this generally doesnt happen)
+                    //a loop consisting of one self-loop (this generally doesn't happen)
                     if (curLink == currentPath) {
                         currentPath->nextLink = loopOrigin;
                     }
@@ -878,11 +863,11 @@ Path* Hierholzers(Graph* graph) {
                 break;
             }
 
-            //The loop hasnt reached back to the start
+            //The loop hasn't reached back to the start
             //So we create the next link
             LinkPath* link = calloc(1, sizeof(LinkPath));
             if (link == NULL) {
-                printf("Error when allocating memory in Hierholzers\n");
+                printf("Error when allocating memory in Hierholzer's\n");
                 return NULL;
             }
 
@@ -896,7 +881,7 @@ Path* Hierholzers(Graph* graph) {
             nextOutgoing = NULL;
             for (int i = 0; i < curLink->node->amountOfOutgoingEdges; i++) {
                 if (!visitedEdges[curLink->node->outgoingEdges[i]->edgeID]) {
-                    //We found an outgoing edge from the current link that hasnt been visited
+                    //We found an outgoing edge from the current link that hasn't been visited
                     nextOutgoing = curLink->node->outgoingEdges[i];
                     break;
 
@@ -904,7 +889,7 @@ Path* Hierholzers(Graph* graph) {
             }
             if (nextOutgoing == NULL) {
                 printf("Could not complete the current Eulerian loop\n");
-                printf("Curlink node id is: %d\n", curLink->node->nodeID);
+                printf("Current link node id is: %d\n", curLink->node->nodeID);
                 return NULL;
             }
         }
@@ -925,13 +910,13 @@ Path* Hierholzers(Graph* graph) {
     //This hopefully makes it relatively easy to allocate the returnPath
     Path* retPath = calloc(1, sizeof(Path));
     if (retPath == NULL) {
-        printf("Error when allocating memory in Hierholzers\n");
+        printf("Error when allocating memory in Hierholzer's\n");
         return NULL;
     }
     retPath->edges = calloc(graph->edgeCount, sizeof(Edge*));
     retPath->nodes = calloc(graph->edgeCount+1, sizeof(Node*));
     if (retPath->nodes == NULL || retPath->edges == NULL) {
-        printf("Error when allocating memory in Hierholzers\n");
+        printf("Error when allocating memory in Hierholzer's\n");
         return NULL;
     }
     retPath->associatedGraph = graph;
