@@ -841,11 +841,10 @@ Path* Hierholzers(Graph* graph) {
 
         }
         //Continue down currentPath route, marking the traversed edges as visited, until you return to the starting node
-        bool currentPathIsLoop = false;
         LinkPath* curLink = currentPath;
         Edge* nextOutgoing = outgoing;
 
-        while (!currentPathIsLoop) {
+        while (true) {
             //This is the outgoing edge we went through
             curLink->outgoingEdge = nextOutgoing;
 
@@ -856,25 +855,23 @@ Path* Hierholzers(Graph* graph) {
             //check if the current path has reached back to the start
             if (nextOutgoing->toNode == currentPath->node) {
 
-                currentPathIsLoop = true;
-
                 if (initialLoop) {
                     //Since its the initial loop we dont need to "stitch it in", we can just close it now
                     curLink->nextLink = currentPath;
                     currentPath->predLink = curLink;
                 } else {
 
-                    // Connect the end of the new loop to loopOrigin.
+                    //Connect the end of the new loop to loopOrigin.
                     curLink->nextLink = loopOrigin;
                     loopOrigin->predLink = curLink;
 
-                    // Special case: a loop consisting of one self-loop.
+                    //a loop consisting of one self-loop (this generally doesnt happen)
                     if (curLink == currentPath) {
                         currentPath->nextLink = loopOrigin;
                     }
 
-                    // Restore the predecessor relationship of the
-                    // original successor.
+                    //Restore the predecessor relationship to the node that was originally after
+                    //the node where we started the loop from
                     loopOrigin->nextLink->predLink = loopOrigin;
                 }
 
