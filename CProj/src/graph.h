@@ -111,6 +111,6 @@ int binarySearchForNodeID(const Node* nodes, int left, int right, int targetNode
 void RecalculateLinearID(Graph* graph);
 
 Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph);
-void DrawGraph(Graph* graph);
+void DrawGraph(const Graph* graph);
 char* DuplicateString(const char* original);
 #endif //CPROJ_GRAPH_H

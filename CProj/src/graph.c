@@ -33,8 +33,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
         newGraph->nodeCount, newGraph->edgeCount);
 
 
-    // Store the original counts before replacing the arrays
-    int originalNodeCount = newGraph->nodeCount;
+    // Store the original count before replacing the array
     const int originalEdgeCount = newGraph->edgeCount;
 
     //Delete paths from newGraph
@@ -225,7 +224,6 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
         trimmedNodes[i].nodeID = i;
     }
 
-
     //String ownership and freeing discarded edges
     //The preserved edges got moved into trimmedEdges, including their string pointers,
     //ownership should move with it, so for completely discarded edges everything should be freed
@@ -254,22 +252,11 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
     newGraph->nodeCount = numberOfTrimmedNodes;
     newGraph->edgeCount = numberOfTrimmedEdges;
 
-    // The mapping is no longer needed
+    //The mapping is no longer needed
     free(oldToNewEdgeIndex);
 
-    //Todo:
-    // Rebuild all node and edge pointers
 
-    /*
-     * This should fix the following:
-     *
-     * Edge fromNode pointers
-     * Edge toNode pointers
-     * Edge reverseEdge pointers
-     *
-     * Node outgoingEdges arrays
-     * Node incomingEdges arrays
-     */
+    //Rebuild all node and edge pointers
 
     if (LinkNodesAndEdgesByLinearID(newGraph) != 0) {
 
@@ -312,7 +299,6 @@ void RecalculateLinearID(Graph* graph) {
     }
 }
 
-//TODO: Make CoyGraph handle zero-sized allocation (like an empty graph or whatever)
 /**
  * Makes a copy of the original graph, setting up pointers and arrays for everything.
  * Nothing in the new graph points back at the original graph.
@@ -321,6 +307,14 @@ void RecalculateLinearID(Graph* graph) {
  * @return Returns a pointer to an independent copy of the original Graph.
  */
 Graph* CopyGraph(const Graph* originalGraph) {
+    if (originalGraph == NULL) {
+        printf("Failed to copy graph, as original graph pointer was null\n");
+        return NULL;
+    }
+    if (originalGraph->nodeCount == 0 || originalGraph->edgeCount == 0 || originalGraph->nodes == NULL || originalGraph->edges == NULL) {
+        printf("Failed to copy graph, as original graph contained either no edges or no nodes");
+        return NULL;
+    }
     //Allocating new arrays / structs
     Graph* newGraph = calloc(1, sizeof(Graph));
     Node* newNodes = calloc(originalGraph->nodeCount,sizeof(Node));
@@ -1087,6 +1081,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         );
     }
 
+    //TODO: Copy these free parts into the sections marked for cleanup
     //Free memory only used within the function
     free(isVisited);
     free(inLargestSCC);
@@ -1101,7 +1096,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     return newGraph;
 }
 
-void DrawGraph(Graph* graph) {
+void DrawGraph(const Graph* graph) {
 
     //Screen / display settings, these can be changed to alter the view
     const int screenWidth = 900;
