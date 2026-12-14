@@ -758,7 +758,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         if (isVisited[start]) {
             continue;
         }
-        //and then a depth first search using incoming edges?
+        //and then a depth first search using outgoing edges
         //We start the depth first search for the current node by setting the top of the heap to 0
         //(We are using indexes for all this)
         int top = 0;
@@ -786,7 +786,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
                     return NULL; //TODO: Make some kinda cleanup. Right now there is memory not being freed
                 }
 
-                int nextNode = edge->toNodeID;
+                const int nextNode = edge->toNodeID;
 
                 //If the next node hasn't been found yet, add it to the DFS stack
                 if (!isVisited[nextNode]) {
@@ -802,7 +802,6 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 
                 //All outgoing edges have been explored, so now the finishing order is recorded
                 //(This is still inside the loop, so it happens iteratively)
-
                 finishOrder[orderCount] = currentIndex;
                 orderCount++;
                 top--;
@@ -810,20 +809,21 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         }
     }
 
-    //Now we run the depth first search in "reverse" (using incoming edges"
+    //Now we run the depth first search in "reverse" (using incoming edges)
     //Segments that can like, reach each other in both segments are a strongly connected component (SCC)
     memset(isVisited, 0, sizeof(bool) * (size_t)n); //We have to reset isVisited, since this is a new DFS
     int largestSCCSize = 0;
-
+    //This (effectively) flips the stack upside down, which is done in Kosaraju's algorithm
+    //As it is counting from the top down
     for (int i = orderCount - 1; i >= 0; i--) {
-        int start = finishOrder[i];
+        const int start = finishOrder[i];
 
         //Current value in the stack is already in another SCC
         if (isVisited[start]) {
             continue;
         }
 
-        //We are setting up a DSF again here
+        //We are setting up a DFS again here
         int top = 0;
         stack[top] = start;
         isVisited[start] = true;
@@ -867,15 +867,13 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
             //For each node in this (now largest) SCC, add it to the inLargestSCC array
             //Since they're in the largest SCC
             for (int j = 0; j < componentSize; j++) {
-
-                int nodeIndex = componentNodes[j];
-
+                const int nodeIndex = componentNodes[j];
                 inLargestSCC[nodeIndex] = true;
             }
         }
     }
     if (largestSCCSize == 0) {
-        printf("No non-isolated graph component found\n");
+        printf("No non-isolated nodes found\n");
         return NULL; //TODO: Cleanup
     }
 
@@ -1018,18 +1016,14 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
     int forcedOnewayCount = 0;
 
     for (int i = 0; i < e; i++) {
-
-        int newEdgeIndex = oldToNewEdgeIndex[i];
-
+        const int newEdgeIndex = oldToNewEdgeIndex[i];
         if (newEdgeIndex == -1) {
             continue;
         }
 
         const Edge* originalEdge = &originalGraph->edges[i];
-
         Edge* newEdge = &newGraph->edges[newEdgeIndex];
-
-        int oldReverseID = originalEdge->reverseEdgeID;
+        const int oldReverseID = originalEdge->reverseEdgeID;
 
         // Preserve the one-way convention used by the importer.
         // Also handle missing or discarded reverse edges.
@@ -1081,7 +1075,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
         );
     }
 
-    //TODO: Copy these free parts into the sections marked for cleanup
+    //TODO: Copy these free parts into the sections marked for cleanup in this function
     //Free memory only used within the function
     free(isVisited);
     free(inLargestSCC);
