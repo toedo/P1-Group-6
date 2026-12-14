@@ -415,9 +415,9 @@ Path *DijkstraToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImba
             free(heap.entry);
             return NULL; // No path found
         }
-        Edge *e= predEdge[current]; // Get the edge that leads to the current node
+        const Edge *pred = predEdge[current]; // Get the edge that leads to the current node
 
-        current = e->fromNodeID; // Move to the predecessor node
+        current = pred->fromNodeID; // Move to the predecessor node
         edgeCount++; // Increment the edge count
     }
 
@@ -813,8 +813,6 @@ Path* Hierholzer(Graph* graph) {
 
         //Take a copy of currentPath here, to save the predLink and nextLink?
         LinkPath* loopOrigin = NULL;
-
-
 
         if (!initialLoop) {
             loopOrigin = calloc(1, sizeof(LinkPath));
