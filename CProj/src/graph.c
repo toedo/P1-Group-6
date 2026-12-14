@@ -1093,7 +1093,7 @@ Graph* ExtractLargestStronglyConnectedComponent(const Graph* originalGraph) {
 void DrawGraph(const Graph* graph) {
 
     //Screen / display settings, these can be changed to alter the view
-    const int screenWidth = 900;
+    const int screenWidth = 1200;
     const int screenHeight = 900;
     const double padding = 10.0;
     const Color nodeColor = BLUE;
