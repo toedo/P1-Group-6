@@ -82,9 +82,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
     int* oldToNewEdgeIndex = NULL;
 
     if (originalEdgeCount > 0) {
-        oldToNewEdgeIndex = malloc(
-            sizeof(*oldToNewEdgeIndex) * originalEdgeCount
-        );
+        oldToNewEdgeIndex = malloc(sizeof(*oldToNewEdgeIndex) * originalEdgeCount);
 
         if (oldToNewEdgeIndex == NULL) {
             printf("Failed to allocate edge index mapping\n");
@@ -99,14 +97,14 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
 
     //For each node in the new graph, check if said node is inside the defined bounds
     for (int i = 0; i < newGraph->nodeCount; i++) {
-        Node* node = &newGraph->nodes[i];
-        bool isInSideShape = CheckCollisionPointPoly(node->coords, points, pointCount);
+        const Node* node = &newGraph->nodes[i];
+        const bool isInSideShape = CheckCollisionPointPoly(node->coords, points, pointCount);
         if (!isInSideShape) {
             continue;
         }
         // Calculate the new array size
-        int newIndex = numberOfTrimmedNodes;
-        int newCount = newIndex + 1;
+        const int newIndex = numberOfTrimmedNodes;
+        const int newCount = newIndex + 1;
 
         // Allocate space for the additional node
         Node* temp = realloc(trimmedNodes,sizeof(*trimmedNodes) * newCount);
@@ -188,14 +186,14 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
 
     //Recalculating reverse edge IDs
     for (int i = 0; i < originalEdgeCount; i++) {
-        int newIndex = oldToNewEdgeIndex[i];
+        const int newIndex = oldToNewEdgeIndex[i];
 
         // Skip edges that were not retained
         if (newIndex == -1) {
             continue;
         }
 
-        Edge* originalEdge = &newGraph->edges[i];
+        const Edge* originalEdge = &newGraph->edges[i];
         Edge* trimmedEdge = &trimmedEdges[newIndex];
 
         // One-way edges do not need reverse edge pointers
@@ -205,7 +203,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
             continue;
         }
 
-        int oldReverseID = originalEdge->reverseEdgeID;
+        const int oldReverseID = originalEdge->reverseEdgeID;
         //The original graph assumes reverseEdgeID corresponds to the original edge array index.
         //Here we are just verifying that the reverse edge exists and was retained properly
         //(As far as I know reverse Edges should ALWAYS be retained,
@@ -235,7 +233,7 @@ Graph* TrimGraphByPolygon(const Graph* originalGraph, const Vector2* points, con
             continue;
         }
 
-        Edge* edge = &newGraph->edges[i];
+        const Edge* edge = &newGraph->edges[i];
 
         free(edge->roadName);
         free(edge->roadType);
