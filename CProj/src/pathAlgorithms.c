@@ -484,20 +484,354 @@ Path *DijkstraToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImba
     return path;
 }
 
-//Helper function for calculating the estimated straight line (Euclidean) distance between current- and end node
+// Helper function for calculating the estimated straight line (Euclidean) distance between current- and end node
 double Heuristics(const Node* currentNode, const Node* endNode)
 {
-    //Find, and then calculate, the difference in the X and Y UTM-coordinates between both nodes
+    // Find, and then calculate, the difference in the X and Y UTM-coordinates between both nodes
     double dx = endNode->UTMx_m - currentNode->UTMx_m;
     double dy = endNode->UTMy_m - currentNode->UTMy_m;
 
-    //Then use Pythagoras to calculate the Euclidean distance, meaning an estimate of how far from the destination we are
+    // Then use Pythagoras to calculate the Euclidean distance, meaning an estimate of how far from the destination we are
     return sqrt(dx * dx + dy * dy);
 }
 
 Path *AStar(Node* startNode, Node* endNode, Graph* graph)
 {
+    // Check if input is valid
+    if (startNode == NULL || endNode == NULL || graph == NULL ||
+        graph->nodes == NULL || graph->nodeCount <= 0)
+    {
+        return NULL;
+    }
 
+    // Get the number of nodes in the graph
+    int nodeCount = graph->nodeCount;
+
+    // Check if node IDs are valid
+    if (startNode->nodeID < 0 || startNode->nodeID >= nodeCount ||
+        endNode->nodeID < 0 || endNode->nodeID >= nodeCount)
+    {
+        return NULL;
+    }
+    // Creates a min-heap for the AStar algorithm
+    minHeap heap;
+
+    // Initial capacity for the heap is set to the number of nodes
+    int heapCapacity = nodeCount;
+
+    // Initializes heap
+    if (initHeap(&heap, heapCapacity) != 0)
+    {
+        printf("Heap initialization failed");
+        return NULL;
+    }
+
+    // Array for each vertex (node)
+    // Stores the actual distance from the start node to each node (g-value)
+    // Initial value is infinity, because no paths have been found yet
+    double *dist = malloc(nodeCount * sizeof(double));
+
+    // Boolean array that checks whether each vertex has been marked
+    // Initially all vertices are unmarked (false)
+    bool *marked = malloc(nodeCount * sizeof(bool));
+
+    // Array of predecessor edges
+    // Stores the edge used to reach each node in the path
+    Edge **predEdge = malloc(nodeCount * sizeof(Edge*));
+
+    // Check if memory allocation was successful
+    if (dist == NULL || marked == NULL || predEdge == NULL)
+    {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Initialize arrays
+    for (int i = 0; i < nodeCount; i++)
+    {
+        marked[i] = false;
+        dist[i] = INFINITY;
+        predEdge[i] = NULL;
+    }
+
+    // Gets the node ID of the start node
+    // Used to access the corresponding position in the arrays
+    int startID = startNode->nodeID;
+
+    // Gets the node ID of the end node
+    // Used to identify when the destination has been reached, and corresponding position
+    int endID = endNode->nodeID;
+
+    // Distance from start node to itself is 0
+    dist[startID] = 0;
+
+    // Calculates the initial heuristics from the start node to the destination
+    // Since the actual distance start distance is just 0, the initial priority is just h(start)
+    double startPriority = Heuristics(startNode,endNode);
+
+    if (!isfinite(startPriority))
+    {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Push start node into the heap using its estimated total distance
+    if (push(&heap, startPriority, startNode) != 0)
+    {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // AStar algorithm
+    while (heap.size > 0) {
+        // Pop the node with the lowest estimated total distance from the heap
+        heapEntry cur = pop(&heap);
+
+        // Get the node ID of the current node
+        int u = cur.node->nodeID;
+
+        // Checks if the current node ID is valid
+        // Used as an index when accessing the arrays
+        if (u < 0 || u >= nodeCount)
+        {
+            free(dist);
+            free(marked);
+            free(predEdge);
+            free(heap.entry);
+            return NULL;
+        }
+
+        // Stops if node is marked, since the best route is already finalized
+        if (marked[u] == true)
+        {
+            continue;
+        }
+        marked[u] = true;
+
+        // Stops when at the end node (destination)
+        if (u == endID)
+        {
+            break;
+        }
+
+        // Look through all outgoing edges from the current node
+        for (int i = 0; i < cur.node->amountOfOutgoingEdges; i++) {
+            // Get the current outgoing edge
+            Edge *curEdge = cur.node->outgoingEdges[i];
+
+            // Checks that the edge and its destination exists
+            if (curEdge == NULL || curEdge->toNode == NULL)
+            {
+                free(dist);
+                free(marked);
+                free(predEdge);
+                free(heap.entry);
+                return NULL;
+            }
+
+            int v = curEdge->toNodeID;
+
+            // Check that the destination node ID is valid
+            if (v < 0 || v >= nodeCount || curEdge->toNode->nodeID != v)
+            {
+                free(dist);
+                free(marked);
+                free(predEdge);
+                free(heap.entry);
+                return NULL;
+            }
+
+            // AStar requires non-negative edge weights
+            if (curEdge->lengthM < 0 || !isfinite(curEdge->lengthM))
+            {
+                free(dist);
+                free(marked);
+                free(predEdge);
+                free(heap.entry);
+                return NULL;
+            }
+
+            // Ignore nodes that have already been finalized
+            if (marked[v])
+            {
+                continue;
+            }
+
+            // Calculate the actual distance to the destination node through u
+            double newDist = dist[u] + curEdge->lengthM;
+
+            if (!isfinite(newDist))
+            {
+                free(dist);
+                free(marked);
+                free(predEdge);
+                free(heap.entry);
+                return NULL;
+            }
+
+            // Check if a shorter route to the destination node was found
+            if (newDist < dist[v])
+            {
+
+                // Update the actual distance and store the predecessor edge
+                dist[v] = newDist;
+                predEdge[v] = curEdge;
+
+                // Calculate the estimated remaining distance to the end node
+                double h = Heuristics(curEdge->toNode, endNode);
+
+                // Calculate the A* priority using f(n) = g(n) + h(n)
+                // g(n) is the actual distance and h(n) is the heuristic estimate
+                double priority = newDist + h;
+
+                // Check that the calculated priority is valid
+                if (!isfinite(priority))
+                {
+                    free(dist);
+                    free(marked);
+                    free(predEdge);
+                    free(heap.entry);
+                    return NULL;
+                }
+
+                // Add the updated node to the heap using its AStar priority
+                if (push(&heap, priority, curEdge->toNode) != 0)
+                {
+                    free(dist);
+                    free(marked);
+                    free(predEdge);
+                    free(heap.entry);
+                    return NULL;
+
+                }
+            }
+        }
+    }
+
+    // Check if end node was reached
+    if (marked[endID] == false)
+    {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Count the number of edges in the shortest path
+    int edgeCount = 0;
+    // Start from the end node and trace back to the start node using the predecessor edges
+    int current = endID;
+
+    while (current != startID)
+    {
+        // Check that a predecessor edge exists
+        // Prevent infinite loop and check for valid predecessor
+        if (predEdge[current] == NULL || edgeCount >= nodeCount)
+        {
+            free(dist);
+            free(marked);
+            free(predEdge);
+            free(heap.entry);
+            return NULL;
+        }
+
+        // Get the edge that leads to the current node
+        Edge *e= predEdge[current];
+
+        // Move to the predecessor node
+        current = e->fromNodeID;
+
+        if (current < 0 || current >= nodeCount)
+        {
+            free(dist);
+            free(marked);
+            free(predEdge);
+            free(heap.entry);
+            return NULL;
+        }
+
+
+        // Increment the edge count
+        edgeCount++;
+    }
+
+    //initialize path
+    Path *path = calloc(1, sizeof(Path));
+
+    if (path == NULL)
+    {
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Associate the path with the graph
+    path->associatedGraph = graph;
+    // Set the number of edges traversed in the path
+    path->edgesTraversed = edgeCount;
+    //Set the number of nodes traversed in the path (edges + 1), because the number of nodes is always one more than the number of edges in a path
+    path->nodesTraversed = edgeCount + 1;
+
+    // Allocate memory for path edges and nodes
+    path->edges = malloc(edgeCount * sizeof(Edge*));
+    path->nodes = malloc((edgeCount + 1) * sizeof(Node*));
+
+    // Check for allocation failure
+    if ((edgeCount > 0 && path->edges == NULL) || (path->nodes == NULL))
+    {
+        free(path->edges);
+        free(path->nodes);
+        free(path);
+
+        free(dist);
+        free(marked);
+        free(predEdge);
+        free(heap.entry);
+        return NULL;
+    }
+
+    // Reconstruct path backwards, starting from end node
+    current = endID;
+
+    // Last node is the end node
+    path->nodes[edgeCount] = endNode;
+
+    // Fill in the edges and nodes in reverse order
+    for (int i = edgeCount - 1; i >= 0; i--)
+    {
+        // Get the edge that leads to the current node
+        Edge *e = predEdge[current];
+
+        // Store the edge leading to the current node in the path
+        path->edges[i] = e;
+
+        // Move to the predecessor node
+        current = e->fromNodeID;
+
+        // Store the predecessor node in the path
+        path->nodes[i] = &graph->nodes[current];
+    }
+
+    // Free allocated memory for temporary arrays that are no longer needed
+    free(dist);
+    free(predEdge);
+    free(marked);
+    free(heap.entry);
+
+    // Return the constructed path
+    return path;
 }
 
 

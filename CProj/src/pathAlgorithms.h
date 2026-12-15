@@ -11,7 +11,7 @@ Path *Dijkstra(Node *startNode, Node *endNode, Graph* graph);
 Path *DijkstraToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImbalances);
 //Helper function for the heuristics for A*
 double Heuristics(const Node* currentNode, const Node* endNode);
-//The A-Star algorithm
+//The A-Star algorithm, finds shortest path between two points
 Path *AStar(Node* startNode, Node* endNode, Graph* graph);
 
 //Implementation of the chinese postman problem
