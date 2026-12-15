@@ -484,6 +484,23 @@ Path *DijkstraToDeficitNode(Node* surplusNode, Graph* graph, const int* nodeImba
     return path;
 }
 
+//Helper function for calculating the estimated straight line (Euclidean) distance between current- and end node
+double Heuristics(const Node* currentNode, const Node* endNode)
+{
+    //Find, and then calculate, the difference in the X and Y UTM-coordinates between both nodes
+    double dx = endNode->UTMx_m - currentNode->UTMx_m;
+    double dy = endNode->UTMy_m - currentNode->UTMy_m;
+
+    //Then use Pythagoras to calculate the Euclidean distance, meaning an estimate of how far from the destination we are
+    return sqrt(dx * dx + dy * dy);
+}
+
+Path *AStar(Node* startNode, Node* endNode, Graph* graph)
+{
+
+}
+
+
 int PrintPathToConsole(const Path* path) {
     if (path == NULL) {
         printf("No path to print. Path pointer is NUll!\n");
