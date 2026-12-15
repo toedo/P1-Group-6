@@ -32,19 +32,24 @@ void heapEntrySwap(heapEntry *a, heapEntry *b) { //Swaps two heap entries
 
 int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to pop later
 {
-    if (heap->size == heap->capacity) { //Doubles allocated memory if the capacity is reached
+    //Doubles allocated memory if the capacity is reached
+    if (heap->size == heap->capacity) {
         int newCap = heap->capacity * 2;
         heapEntry *tmp = realloc(heap->entry, newCap * sizeof(*heap->entry));
         if (tmp == NULL) {return -1;}
         heap->entry = tmp;
         heap->capacity = newCap;
     }
-    int i = heap->size++; //Size goes up by 1
-    heap->entry[i].dist = dist; //the input distance is assigned to the new element
-    heap->entry[i].node = node; //Same with input node
-
-    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) { //Swaps entry with its parent until minHeap property is kept
-        heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]); //Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
+    //Size goes up by 1
+    int i = heap->size++;
+    //the input distance is assigned to the new element
+    heap->entry[i].dist = dist;
+    //Same with input node
+    heap->entry[i].node = node;
+    //Swaps entry with its parent until minHeap property is kept
+    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) {
+        //Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
+        heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]);
         i = parent(i);
     }
     return 0;
@@ -60,15 +65,18 @@ static void siftdown(const minHeap *heap, int i) { //Sifts down the element at i
         i = smallest;
     }
 }
-
-heapEntry pop(minHeap *heap)     //Pops entry, deletes root by replacing it with the last element
+//Pops entry, deletes root by replacing it with the last element
+heapEntry pop(minHeap *heap)
 {
-    heapEntry top = heap->entry[0]; //Root is replaced by last element in the heap
-    heap->size--;  //Size goes down by one
+    //Root is replaced by last element in the heap
+    const heapEntry top = heap->entry[0];
+    //Size goes down by one
+    heap->size--;
     if (heap->size > 0) {
         heap->entry[0] = heap->entry[heap->size];
+        //New root is then sifted down to preserve minHeap property
         siftdown(heap, 0);
-    }  //New root is then sifted down to preserve minHeap property
+    }
     return top;
 }
 
