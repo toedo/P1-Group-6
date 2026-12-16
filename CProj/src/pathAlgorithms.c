@@ -933,7 +933,7 @@ Graph* MakeEulerian(Graph* graph)
 
     for (int i = 0; i < originalNodeCount; i++)
     {
-        Node* node = &copy->nodes[i];
+        const Node* node = &copy->nodes[i];
         nodeBalances[i] = CalculateNodeImbalance(node);
     }
 
@@ -994,8 +994,8 @@ Graph* MakeEulerian(Graph* graph)
             free(balancingPath);
             pathCount++;
             // Update the node imbalances
-            int startID = paths[pathCount - 1].nodes[0]->nodeID;
-            int endID = paths[pathCount - 1].nodes[paths[pathCount - 1].nodesTraversed - 1]->nodeID;
+            const int startID = paths[pathCount - 1].nodes[0]->nodeID;
+            const int endID = paths[pathCount - 1].nodes[paths[pathCount - 1].nodesTraversed - 1]->nodeID;
             nodeBalances[startID]--;
             nodeBalances[endID]++;
         }
@@ -1134,7 +1134,7 @@ Graph* MakeEulerian(Graph* graph)
     bool isEulerian = true;
     for (int i = 0; i < copy->nodeCount; i++)
     {
-        Node* node = &copy->nodes[i];
+        const Node* node = &copy->nodes[i];
         if (CalculateNodeImbalance(node) != 0)
         {
             isEulerian = false;
@@ -1206,7 +1206,7 @@ Path* Hierholzer(Graph* graph) {
         Edge* outgoing = NULL;
 
         do {
-            Node* curNode = currentLink->node;
+            const Node* curNode = currentLink->node;
 
             //Identify if curNode has any unvisited edges
             for (int i = 0; i < curNode->amountOfOutgoingEdges; i++) {
