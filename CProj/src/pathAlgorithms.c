@@ -10,128 +10,152 @@ int leftChild(int i) { return 2 * i + 1; }
 // Returns index of right child
 int rightChild(int i) { return 2 * i + 2; }
 
-int initHeap(minHeap *heap, int capacity) //Initializes heap
+// Initializes heap
+int initHeap(minHeap *heap, int capacity)
 {
-    heap->entry = malloc(capacity * sizeof(heapEntry)); //Assigns memory based on input capacity
-    if (heap->entry == NULL) {
+    // Assigns memory based on input capacity
+    heap->entry = malloc(capacity * sizeof(heapEntry));
+    if (heap->entry == NULL)
+    {
         return -1;
     }
-    heap->size = 0; //No elements are in at the moment
+    // No elements are in at the moment
+    heap->size = 0;
     heap->capacity = capacity;
 
     return 0;
 
 }
 
-void heapEntrySwap(heapEntry *a, heapEntry *b) { //Swaps two heap entries
+// Swaps two heap entries
+void heapEntrySwap(heapEntry *a, heapEntry *b)
+{
     heapEntry tmp = *a;
     *a = *b;
     *b = tmp;
 }
 
-
-int push(minHeap *heap, double dist, Node* node) //Push new entry into heap to pop later
+// Push new entry into heap to pop later
+int push(minHeap *heap, double dist, Node* node)
 {
-    //Doubles allocated memory if the capacity is reached
-    if (heap->size == heap->capacity) {
+    // Doubles allocated memory if the capacity is reached
+    if (heap->size == heap->capacity)
+    {
         int newCap = heap->capacity * 2;
         heapEntry *tmp = realloc(heap->entry, newCap * sizeof(*heap->entry));
         if (tmp == NULL) {return -1;}
         heap->entry = tmp;
         heap->capacity = newCap;
     }
-    //Size goes up by 1
+    // Size goes up by 1
     int i = heap->size++;
-    //the input distance is assigned to the new element
+    // The input distance is assigned to the new element
     heap->entry[i].dist = dist;
-    //Same with input node
+    // Same with input node
     heap->entry[i].node = node;
-    //Swaps entry with its parent until minHeap property is kept
-    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist) {
-        //Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
+    // Swaps entry with its parent until minHeap property is kept
+    while (i != 0 && heap->entry[parent(i)].dist > heap->entry[i].dist)
+    {
+        // Swaps the current entry with its parent if the parent's distance is greater than the current entry's distance
         heapEntrySwap(&heap->entry[i], &heap->entry[parent(i)]);
         i = parent(i);
     }
     return 0;
 }
 
-static void siftdown(const minHeap *heap, int i) { //Sifts down the element at index i to maintain the minHeap property
-    while (1) {
+// Sifts down the element at index i to maintain the minHeap property
+static void siftdown(const minHeap *heap, int i)
+{
+    while (1)
+    {
         int l = leftChild(i), r = rightChild(i), smallest = i;
-        if (l < heap->size && heap->entry[l].dist < heap->entry[smallest].dist) {smallest = l;} //If left child is inside the heap size and smaller than it's parent, l is assigned as smallest
-        if (r < heap->size && heap->entry[r].dist < heap->entry[smallest].dist) {smallest = r;} //Same but with right child
-        if (smallest == i) {break;} //If smallest is the input parameter, neither left nor right are smaller, thus it breaks
+        // If left child is inside the heap size and smaller than it's parent, l is assigned as smallest
+        if (l < heap->size && heap->entry[l].dist < heap->entry[smallest].dist) {smallest = l;}
+        // Same but with right child
+        if (r < heap->size && heap->entry[r].dist < heap->entry[smallest].dist) {smallest = r;}
+        // If smallest is the input parameter, neither left nor right are smaller, thus it breaks
+        if (smallest == i) {break;}
         heapEntrySwap(&heap->entry[i], &heap->entry[smallest]);
         i = smallest;
     }
 }
-//Pops entry, deletes root by replacing it with the last element
+// Pops entry, deletes root by replacing it with the last element
 heapEntry pop(minHeap *heap)
 {
-    //Root is replaced by last element in the heap
+    // Root is replaced by last element in the heap
     const heapEntry top = heap->entry[0];
-    //Size goes down by one
+    // Size goes down by one
     heap->size--;
-    if (heap->size > 0) {
+    if (heap->size > 0)
+    {
         heap->entry[0] = heap->entry[heap->size];
-        //New root is then sifted down to preserve minHeap property
+        // New root is then sifted down to preserve minHeap property
         siftdown(heap, 0);
     }
     return top;
 }
-
-
 //New relax function:
 // This function relaxes the edge e from node u to its destination node v. 
 // It updates the distance to v if a shorter path is found through u, 
 // and adds the updated distance to the min-heap for further exploration.
 
-static int relax(minHeap *heap, double *dist, Edge **predEdge, //predEdge is an array of pointers to edges, used to store the edge used to reach each node in the shortest path
-                 const bool *marked, const Node *u, Edge *e, const int nodeCount) {
+// predEdge is an array of pointers to edges, used to store the edge used to reach each node in the shortest path
+static int relax(minHeap *heap, double *dist, Edge **predEdge, const bool *marked, const Node *u, Edge *e, const int nodeCount)
+{
 
-    if (u == NULL) {
+    if (u == NULL)
+    {
     return -1;
     }
 
     // Check that the edge and its destination exist
-    if (e == NULL || e->toNode == NULL) {
+    if (e == NULL || e->toNode == NULL)
+    {
         return -1;
     }
-
-    int uID = u->nodeID; // Get the node ID of the current node
-    int v = e->toNodeID; // Get the node ID of the destination node of the edge
+    // Get the node ID of the current node
+    int uID = u->nodeID;
+    // Get the node ID of the destination node of the edge
+    int v = e->toNodeID;
 
     // Check that the node IDs are valid
-    if (uID < 0 || uID >= nodeCount ||
-        v < 0 || v >= nodeCount) {
+    if (uID < 0 || uID >= nodeCount || v < 0 || v >= nodeCount)
+    {
         return -1;
     }
 
     // Make sure the destination pointer matches its ID
-    if (e->toNode->nodeID != v) {
+    if (e->toNode->nodeID != v)
+    {
         return -1;
     }
 
     // Dijkstra requires non-negative edge weights
-    if (e->lengthM < 0 || !isfinite(e->lengthM)) {
+    if (e->lengthM < 0 || !isfinite(e->lengthM))
+    {
         return -1;
     }
 
     // Ignore nodes that have already been finalized
-    if (marked[v]) {
+    if (marked[v])
+    {
         return 0;
     }
 
-    double newDist = dist[uID] + e->lengthM; // Calculate the new distance to the destination node v through u
+    // Calculate the new distance to the destination node v through u
+    double newDist = dist[uID] + e->lengthM;
 
-    if (newDist < dist[v]) { // If the new distance is shorter, update the distance and predecessor edge
+    // If the new distance is shorter, update the distance and predecessor edge
+    if (newDist < dist[v])
+    {
         dist[v] = newDist;
 
         // Store the actual edge used to reach this node
         predEdge[v] = e;
 
         // Add the updated distance to the heap
-        if (push(heap, newDist, e->toNode) == -1) {
+        if (push(heap, newDist, e->toNode) == -1)
+        {
             return -1;
         }
     }
@@ -640,7 +664,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
 
             int v = curEdge->toNodeID;
 
-            // Check that the destination node ID is valid
+            // Check that the end node ID is valid
             if (v < 0 || v >= nodeCount || curEdge->toNode->nodeID != v)
             {
                 free(dist);
@@ -666,7 +690,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
                 continue;
             }
 
-            // Calculate the actual distance to the destination node through u
+            // Calculate the actual distance to the end node through u
             double newDist = dist[u] + curEdge->lengthM;
 
             if (!isfinite(newDist))
@@ -678,7 +702,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
                 return NULL;
             }
 
-            // Check if a shorter route to the destination node was found
+            // Check if a shorter route to the end node was found
             if (newDist < dist[v])
             {
 
@@ -689,7 +713,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
                 // Calculate the estimated remaining distance to the end node
                 double h = Heuristics(curEdge->toNode, endNode);
 
-                // Calculate the A* priority using f(n) = g(n) + h(n)
+                // Calculate the AStar priority using f(n) = g(n) + h(n)
                 // g(n) is the actual distance and h(n) is the heuristic estimate
                 double priority = newDist + h;
 
@@ -765,7 +789,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
         edgeCount++;
     }
 
-    //initialize path
+    // Initialize path
     Path *path = calloc(1, sizeof(Path));
 
     if (path == NULL)
@@ -781,7 +805,7 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
     path->associatedGraph = graph;
     // Set the number of edges traversed in the path
     path->edgesTraversed = edgeCount;
-    //Set the number of nodes traversed in the path (edges + 1), because the number of nodes is always one more than the number of edges in a path
+    // Set the number of nodes traversed in the path (edges + 1), because the number of nodes is always one more than the number of edges in a path
     path->nodesTraversed = edgeCount + 1;
 
     // Allocate memory for path edges and nodes
@@ -835,46 +859,58 @@ Path *AStar(Node* startNode, Node* endNode, Graph* graph)
 }
 
 
-int PrintPathToConsole(const Path* path) {
-    if (path == NULL) {
+int PrintPathToConsole(const Path* path)
+{
+    if (path == NULL)
+    {
         printf("No path to print. Path pointer is NUll!\n");
         return -1;
     }
 
-    //Printing the resulting path
+    // Printing the resulting path
     printf("Path found:\n");
-    for (int i = 0; i < path->nodesTraversed; i++) {
+    for (int i = 0; i < path->nodesTraversed; i++)
+    {
         printf("%d", path->nodes[i]->nodeID);
 
-        if (i < path->nodesTraversed - 1) {
+        if (i < path->nodesTraversed - 1)
+        {
             printf(" -> ");
         }
     }
     return 0;
 }
 
-double CalculatePathLength(const Path* path) {
+double CalculatePathLength(const Path* path)
+{
     double totalDistance = 0;
     for (int i = 0; i < path->edgesTraversed; i++) {
         totalDistance += path->edges[i]->lengthM;
     }
     return totalDistance;
 }
-//This does make a graph eulerian, but it does not guarantee it being the minimum-cost flow problem solution
-Graph* MakeEulerian(Graph* graph) {
-    if (graph == NULL) return NULL; //No graph
-    if (graph->nodeCount == 0 || graph->edgeCount == 0) return graph; //No edges or no nodes
-    if (graph->nodeCount > 0 && graph->nodes == NULL) return graph; //Broken nodes array
-    if (graph->edgeCount > 0 && graph->edges == NULL) return graph; //Broken edges array
+// This does make a graph eulerian, but it does not guarantee it being the minimum-cost flow problem solution
+Graph* MakeEulerian(Graph* graph)
+{
+    // No graph
+    if (graph == NULL) return NULL;
+    // No edges or no nodes
+    if (graph->nodeCount == 0 || graph->edgeCount == 0) return graph;
+    // Broken nodes array
+    if (graph->nodeCount > 0 && graph->nodes == NULL) return graph;
+    // Broken edges array
+    if (graph->edgeCount > 0 && graph->edges == NULL) return graph;
 
-    //Copy graph
+    // Copy graph
     Graph* copy = CopyGraph(graph);
-    if (copy == NULL) return NULL; //Error when copying
+    // Error when copying
+    if (copy == NULL) return NULL;
     int originalNodeCount = copy->nodeCount;
     int originalEdgeCount = copy->edgeCount;
 
-    //Discard all the old paths
-    for (int i = 0; i < copy->pathCount; i++) {
+    // Discard all the old paths
+    for (int i = 0; i < copy->pathCount; i++)
+    {
         free(copy->paths[i].edges);
         free(copy->paths[i].nodes);
     }
@@ -883,47 +919,55 @@ Graph* MakeEulerian(Graph* graph) {
     copy->paths = NULL;
     copy->pathCount = 0;
 
-    //Allocate balancing paths array here
+    // Allocate balancing paths array here
     int pathCount = 0;
     Path* paths = NULL;
 
-    //Allocate and calculate initial node balances
+    // Allocate and calculate initial node balances
     int* nodeBalances = calloc(originalNodeCount, sizeof(int));
-    if (nodeBalances == NULL) {
+    if (nodeBalances == NULL)
+    {
         FreeGraph(copy);
         return NULL;
     }
 
-    for (int i = 0; i < originalNodeCount; i++) {
+    for (int i = 0; i < originalNodeCount; i++)
+    {
         Node* node = &copy->nodes[i];
         nodeBalances[i] = CalculateNodeImbalance(node);
     }
 
-    while (1) {
-        //Check if there are any node imbalances left
+    while (1)
+    {
+        // Check if there are any node imbalances left
         bool imbalancesLeft = false;
-        for (int i = 0; i < originalNodeCount; i++) {
+        for (int i = 0; i < originalNodeCount; i++)
+        {
             if (nodeBalances[i] != 0) {
                 imbalancesLeft = true;
                 break;
             }
         }
-        //There are no imbalances left to correct. Stop checking for this
-        if (!imbalancesLeft) {
+        // There are no imbalances left to correct. Stop checking for this
+        if (!imbalancesLeft)
+        {
             break;
         }
 
 
-        //Loops over and corrects a node imbalance from each surplus node to a deficit node
-        for (int i = 0; i < originalNodeCount; i++) {
+        // Loops over and corrects a node imbalance from each surplus node to a deficit node
+        for (int i = 0; i < originalNodeCount; i++)
+        {
             //We are only going from surplus to deficit
-            if (nodeBalances[i] <= 0) {
+            if (nodeBalances[i] <= 0)
+            {
                 continue;
             }
 
-            //Dijkstra's to deficit node from surplus node
+            // Dijkstra's to deficit node from surplus node
             Path* balancingPath = DijkstraToDeficitNode(&copy->nodes[i], copy, nodeBalances);
-            if (balancingPath == NULL) {
+            if (balancingPath == NULL)
+            {
                 printf("No reachable deficit node found!\n");
 
                 // Clean up before returning.
@@ -932,9 +976,10 @@ Graph* MakeEulerian(Graph* graph) {
                 return NULL;
             }
 
-            //Try to add the found path to paths-array
+            // Try to add the found path to paths-array
             Path* temp = realloc(paths, (pathCount + 1) * sizeof(Path));
-            if (temp == NULL) {
+            if (temp == NULL)
+            {
                 printf("Failed to allocate paths array\n");
 
                 free(balancingPath->edges);
@@ -948,7 +993,7 @@ Graph* MakeEulerian(Graph* graph) {
             paths[pathCount] = *balancingPath;
             free(balancingPath);
             pathCount++;
-            //Update the node imbalances
+            // Update the node imbalances
             int startID = paths[pathCount - 1].nodes[0]->nodeID;
             int endID = paths[pathCount - 1].nodes[paths[pathCount - 1].nodesTraversed - 1]->nodeID;
             nodeBalances[startID]--;
@@ -957,42 +1002,48 @@ Graph* MakeEulerian(Graph* graph) {
     }
 
 
-    //Turn all the dijkstra paths into "duplicated" edges
+    // Turn all the dijkstra paths into "duplicated" edges
     /*
      * Count the amount of added edges
      * Use this to make one big re-alloc of the edges array
      */
     int numberOfDuplicateEdges = 0;
-    for (int i = 0; i < pathCount; i++) {
+    for (int i = 0; i < pathCount; i++)
+    {
         numberOfDuplicateEdges += paths[i].edgesTraversed;
     }
-    //No duplicated edges, no node imbalances were present
-    if (numberOfDuplicateEdges == 0) {
+    // No duplicated edges, no node imbalances were present
+    if (numberOfDuplicateEdges == 0)
+    {
         free(paths);
         free(nodeBalances);
         return copy;
     }
 
-    //The edges array will be re-allocated shortly, this would invalidate all the found paths, as such all
-    //the edge IDs that should be duplicated are stored, which will then be used to duplicate a new edge, update its edge ID
-    //and transfer over all the information
+    // The edges array will be re-allocated shortly, this would invalidate all the found paths, as such all
+    // the edge IDs that should be duplicated are stored, which will then be used to duplicate a new edge, update its edge ID
+    // and transfer over all the information
     int* duplicateEdgeIDs = malloc(sizeof(int) * (size_t)numberOfDuplicateEdges);
 
-    if (duplicateEdgeIDs == NULL) {
+    if (duplicateEdgeIDs == NULL)
+    {
         FreeGraph(copy);
         return NULL;
     }
 
     int index = 0;
 
-    for (int i = 0; i < pathCount; i++) {
-        for (int j = 0; j < paths[i].edgesTraversed; j++) {
+    for (int i = 0; i < pathCount; i++)
+    {
+        for (int j = 0; j < paths[i].edgesTraversed; j++)
+        {
             duplicateEdgeIDs[index++] = paths[i].edges[j]->edgeID;
         }
     }
-    //We now no longer need the paths, as all the relevant data in there (the IDs of the duplicated edges)
-    //Has been transferred into the duplicateEdgeIDs array
-    for (int i = 0; i < pathCount; i++) {
+    // We now no longer need the paths, as all the relevant data in there (the IDs of the duplicated edges)
+    // Has been transferred into the duplicateEdgeIDs array
+    for (int i = 0; i < pathCount; i++)
+    {
         free(paths[i].edges);
         free(paths[i].nodes);
     }
@@ -1002,7 +1053,8 @@ Graph* MakeEulerian(Graph* graph) {
     free(nodeBalances);
 
     Edge* temp = realloc(copy->edges, sizeof(Edge) * (numberOfDuplicateEdges+originalEdgeCount));
-    if (temp == NULL) {
+    if (temp == NULL)
+    {
         printf("Error in MakeEulerian when allocating new edges\n");
         return NULL;
     }
@@ -1015,14 +1067,15 @@ Graph* MakeEulerian(Graph* graph) {
      */
     int amountOfAddedEdges = 0;
 
-    for (int i = 0; i < numberOfDuplicateEdges; i++) {
+    for (int i = 0; i < numberOfDuplicateEdges; i++)
+    {
         const Edge* originalEdge = &copy->edges[duplicateEdgeIDs[i]];
         Edge* newEdge = &copy->edges[originalEdgeCount + amountOfAddedEdges];
         memcpy(newEdge, originalEdge, sizeof(Edge));
         int newEdgeID = originalEdgeCount + amountOfAddedEdges;
         newEdge->edgeID = newEdgeID;
 
-        //Reset pointers.
+        // Reset pointers.
         newEdge->fromNode = NULL;
         newEdge->toNode = NULL;
         newEdge->reverseEdge = NULL;
@@ -1032,8 +1085,8 @@ Graph* MakeEulerian(Graph* graph) {
         newEdge->linestringGeometry = NULL;
         newEdge->OSMEdgeID = NULL;
 
-        //Include this edge in the graph's owned array
-        //before allocating its strings, so FreeGraph can clean it up.
+        // Include this edge in the graph's owned array
+        // before allocating its strings, so FreeGraph can clean it up.
         copy->edgeCount = newEdgeID + 1;
 
         // Deep-copy strings.
@@ -1046,20 +1099,21 @@ Graph* MakeEulerian(Graph* graph) {
             (originalEdge->roadType != NULL && newEdge->roadType == NULL) ||
             (originalEdge->linestringGeometry != NULL &&
              newEdge->linestringGeometry == NULL) ||
-            (originalEdge->OSMEdgeID != NULL && newEdge->OSMEdgeID == NULL)) {
-
+            (originalEdge->OSMEdgeID != NULL && newEdge->OSMEdgeID == NULL))
+        {
             printf("Failed to copy edge strings\n");
 
             FreeGraph(copy);
             free(duplicateEdgeIDs);
 
             return NULL;
-            }
+        }
 
         amountOfAddedEdges++;
     }
-    //Reset adjacency arrays and node pointers and edge pointers
-    for (int i = 0; i < copy->nodeCount; i++) {
+    // Reset adjacency arrays and node pointers and edge pointers
+    for (int i = 0; i < copy->nodeCount; i++)
+    {
         Node* node = &copy->nodes[i];
         free(node->incomingEdges);
         free(node->outgoingEdges);
@@ -1070,32 +1124,38 @@ Graph* MakeEulerian(Graph* graph) {
     }
 
 
-    //Relink by IDs
-    if (LinkNodesAndEdgesByLinearID(copy) != 0) {
+    // Relink by IDs
+    if (LinkNodesAndEdgesByLinearID(copy) != 0)
+    {
         printf("Failed to link nodes and edges by linear ID in MakeEulerian\n");
         return NULL;
     }
 
     bool isEulerian = true;
-    for (int i = 0; i < copy->nodeCount; i++) {
+    for (int i = 0; i < copy->nodeCount; i++)
+    {
         Node* node = &copy->nodes[i];
-        if (CalculateNodeImbalance(node) != 0) {
+        if (CalculateNodeImbalance(node) != 0)
+        {
             isEulerian = false;
             break;
         }
     }
-    if (isEulerian) {
-        //Return the now eulerian graph
+    if (isEulerian)
+    {
+        // Return the now eulerian graph
         return copy;
-    } else {
-        //For some reason the graph wasn't strongly connected.
+    }
+    else
+    {
+        // For some reason the graph wasn't strongly connected.
         printf("Error when making graph eulerian");
         return NULL;
     }
 }
 typedef struct lp LinkPath;
-typedef struct lp {
-
+typedef struct lp
+{
     LinkPath* predLink;
 
     Node* node;

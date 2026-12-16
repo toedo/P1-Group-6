@@ -53,8 +53,13 @@ target_link_libraries(cassiopeia PRIVATE
         pathAlgorithms
 )
 
+# Testing Dijkstra
 add_executable(test_dijkstra test_dijkstra.c)
 target_link_libraries(test_dijkstra PRIVATE pathAlgorithms graph)
+
+# Testing AStar
+add_executable(testAStar testAStar.c)
+target_link_libraries(testAStar PRIVATE pathAlgorithms graph)
 
 # Testing DCPP
 add_executable(test_DCPP
