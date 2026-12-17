@@ -1122,8 +1122,6 @@ void DrawGraph(const Graph* graph) {
     double scaleX = availableWidth / graphWidth;
     double scaleY = availableHeight / graphHeight;
     //The smallest of the two scales is used to make sure everything is within the screen
-    //Only one scaling is used because otherwise
-    //it would be stretched out / warped in either width or height
     double scale = fmin(scaleX, scaleY);
     InitWindow(screenWidth, screenHeight, "Graph - Nodes and Edges (Directionality Lacking)");
     SetTargetFPS(30);
