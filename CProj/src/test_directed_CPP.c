@@ -45,12 +45,26 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
     FreeGraph(uniGraph);
-
-    Graph* eulerianUniLSCC = MakeEulerian(uniLSCC);
+    //Uses dijkstra to make it eulerian
+    Graph* eulerianUniLSCC = MakeEulerian(uniLSCC, false);
     if (eulerianUniLSCC == NULL) {
         printf("Error allocating eulerianUniLSCC\n");
         exit(EXIT_FAILURE);
     }
+
+    Graph* AStarEuler = MakeEulerian(uniLSCC, true);
+    if (AStarEuler == NULL) {
+        printf("Error allocating AStarEuler\n");
+        exit(EXIT_FAILURE);
+    }
+    Path* AStarDCPPS = Hierholzer(AStarEuler);
+    if (AStarDCPPS == NULL) {
+        printf("Error allocating AStarDCPPS\n");
+        exit(EXIT_FAILURE);
+    }
+    PrintPathToConsole(AStarDCPPS);
+    double astarDeadheading = CalculateDeadheading(uniLSCC, AStarEuler);
+    printf("\nDeadheading for A* DCPP in meters: %f\n", astarDeadheading);
 
     Path* DCPPS = Hierholzer(eulerianUniLSCC);
     if (DCPPS == NULL) {
@@ -60,8 +74,9 @@ int main(int argc, char *argv[]) {
     PrintPathToConsole(DCPPS);
 
     double deadheading = CalculateDeadheading(uniLSCC, eulerianUniLSCC);
-    printf("\nDeadheading in meters: %f\n", deadheading);
+    printf("\nDeadheading for dijkstra's DCPP in meters: %f\n", deadheading);
 
+    FreeGraph(AStarEuler);
     FreeGraph(uniLSCC);
     FreeGraph(eulerianUniLSCC);
     return 0;

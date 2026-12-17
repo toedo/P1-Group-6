@@ -890,7 +890,7 @@ double CalculatePathLength(const Path* path)
     return totalDistance;
 }
 // This does make a graph eulerian, but it does not guarantee it being the minimum-cost flow problem solution
-Graph* MakeEulerian(Graph* graph)
+Graph* MakeEulerian(Graph* graph, bool useAStar)
 {
     // No graph
     if (graph == NULL) return NULL;
@@ -963,9 +963,27 @@ Graph* MakeEulerian(Graph* graph)
             {
                 continue;
             }
+            Path* balancingPath = NULL;
+            if (!useAStar) {
+                balancingPath = DijkstraToDeficitNode(&copy->nodes[i], copy, nodeBalances);
+            } else {
+                //Calculate nearest deficit node using straight-line heuristic helper function
+                Node* nearestDeficitNode = NULL;
+                double bestHeuristic = INFINITY;
+                for (int j = 0; j < copy->nodeCount; j++) {
+                    if (nodeBalances[j] < 0) {
+                        double candidate = Heuristics(&copy->nodes[i],&copy->nodes[j]);
+                        if (candidate < bestHeuristic) {
+                            bestHeuristic = candidate;
+                            nearestDeficitNode = &copy->nodes[j];
+                        }
+                    }
+                }
+                balancingPath = AStar(&copy->nodes[i],nearestDeficitNode, copy);
+            }
 
-            // Dijkstra's to deficit node from surplus node
-            Path* balancingPath = DijkstraToDeficitNode(&copy->nodes[i], copy, nodeBalances);
+            // Path to deficit node from surplus node
+
             if (balancingPath == NULL)
             {
                 printf("No reachable deficit node found!\n");
@@ -1002,7 +1020,7 @@ Graph* MakeEulerian(Graph* graph)
     }
 
 
-    // Turn all the dijkstra paths into "duplicated" edges
+    // Turn all the found paths into "duplicated" edges
     /*
      * Count the amount of added edges
      * Use this to make one big re-alloc of the edges array
