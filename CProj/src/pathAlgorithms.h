@@ -49,4 +49,5 @@ int PrintPathToConsole(const Path* path);
 double CalculatePathLength(const Path* path);
 Graph* MakeEulerian(Graph* graph);
 Path* Hierholzer(Graph* graph);
+double CalculateDeadheading(const Graph* original, const Graph* strongEulerian);
 #endif

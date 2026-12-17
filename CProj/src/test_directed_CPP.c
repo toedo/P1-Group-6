@@ -51,14 +51,18 @@ int main(int argc, char *argv[]) {
         printf("Error allocating eulerianUniLSCC\n");
         exit(EXIT_FAILURE);
     }
-    FreeGraph(uniLSCC);
+
     Path* DCPPS = Hierholzer(eulerianUniLSCC);
     if (DCPPS == NULL) {
         printf("Error allocating DCPPS\n");
         exit(EXIT_FAILURE);
     }
     PrintPathToConsole(DCPPS);
-    
+
+    double deadheading = CalculateDeadheading(uniLSCC, eulerianUniLSCC);
+    printf("\nDeadheading in meters: %f\n", deadheading);
+
+    FreeGraph(uniLSCC);
     FreeGraph(eulerianUniLSCC);
     return 0;
 }
