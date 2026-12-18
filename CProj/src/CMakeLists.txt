@@ -71,3 +71,24 @@ target_link_libraries(test_DCPP PRIVATE
         graph
         pathAlgorithms
 )
+
+#Testing time to run algorithms
+add_executable(test_time
+        test_time.c
+)
+
+target_link_libraries(test_time PRIVATE
+        csv_importer
+        graph
+        pathAlgorithms
+)
+
+add_executable(test_random_paths_compare
+        test_random_paths_compare.c
+)
+
+target_link_libraries(test_random_paths_compare PRIVATE
+        csv_importer
+        graph
+        pathAlgorithms
+)

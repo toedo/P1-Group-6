@@ -1,8 +1,12 @@
 #include "csv_importer.h"
 #include "graph.h"
 #include "pathAlgorithms.h"
+#include <sys/time.h>
 
 int main(int argc, char *argv[]) {
+    //Setting up for time measurement
+    struct timeval stop, start;
+
     FILE* nodesCSV = NULL;
     FILE* edgesCSV = NULL;
     //open the nodes file, open the edges file
@@ -45,26 +49,49 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
     FreeGraph(uniGraph);
-    //Uses dijkstra to make it eulerian
-    Graph* eulerianUniLSCC = MakeEulerian(uniLSCC, false);
-    if (eulerianUniLSCC == NULL) {
-        printf("Error allocating eulerianUniLSCC\n");
-        exit(EXIT_FAILURE);
-    }
+
+    //
+    //A*
+    //
+
+    //Starting time measurement
+    gettimeofday(&start, NULL);
 
     Graph* AStarEuler = MakeEulerian(uniLSCC, true);
     if (AStarEuler == NULL) {
         printf("Error allocating AStarEuler\n");
         exit(EXIT_FAILURE);
     }
+    //Ending time measurement
+    gettimeofday(&stop, NULL);
+
+
     Path* AStarDCPPS = Hierholzer(AStarEuler);
     if (AStarDCPPS == NULL) {
         printf("Error allocating AStarDCPPS\n");
         exit(EXIT_FAILURE);
     }
+
     PrintPathToConsole(AStarDCPPS);
     double astarDeadheading = CalculateDeadheading(uniLSCC, AStarEuler);
     printf("\nDeadheading for A* DCPP in meters: %f\n", astarDeadheading);
+    printf("Took %lu microseconds with A*\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
+
+    //
+    //Dijkstra
+    //
+
+    //Starting time measurement
+    gettimeofday(&start, NULL);
+
+    //Uses dijkstra to make it eulerian
+    Graph* eulerianUniLSCC = MakeEulerian(uniLSCC, false);
+    if (eulerianUniLSCC == NULL) {
+        printf("Error allocating eulerianUniLSCC\n");
+        exit(EXIT_FAILURE);
+    }
+    //Ending time measurement
+    gettimeofday(&stop, NULL);
 
     Path* DCPPS = Hierholzer(eulerianUniLSCC);
     if (DCPPS == NULL) {
@@ -75,6 +102,7 @@ int main(int argc, char *argv[]) {
 
     double deadheading = CalculateDeadheading(uniLSCC, eulerianUniLSCC);
     printf("\nDeadheading for dijkstra's DCPP in meters: %f\n", deadheading);
+    printf("Took %lu microseconds with Dijkstras\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
 
     FreeGraph(AStarEuler);
     FreeGraph(uniLSCC);
