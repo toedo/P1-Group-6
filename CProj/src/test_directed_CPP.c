@@ -49,6 +49,7 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
     FreeGraph(uniGraph);
+    double originalGraphLength = CalculateGraphLength(uniLSCC);
 
     //
     //A*
@@ -73,8 +74,9 @@ int main(int argc, char *argv[]) {
     }
 
     PrintPathToConsole(AStarDCPPS);
-    double astarDeadheading = CalculateDeadheading(uniLSCC, AStarEuler);
-    printf("\nDeadheading for A* DCPP in meters: %f\n", astarDeadheading);
+    double astarDeadheading = CalculateGraphLength(AStarEuler)-CalculateGraphLength(uniLSCC);
+    printf("\nLength of all roads in connected graph: %lf\n", originalGraphLength);
+    printf("Deadheading for A* DCPP in meters: %f\n", astarDeadheading);
     printf("Took %lu microseconds with A*\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
 
     //
@@ -99,9 +101,10 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
     PrintPathToConsole(DCPPS);
+    double deadheading = CalculateGraphLength(eulerianUniLSCC) - CalculateGraphLength(uniLSCC);
 
-    double deadheading = CalculateDeadheading(uniLSCC, eulerianUniLSCC);
-    printf("\nDeadheading for dijkstra's DCPP in meters: %f\n", deadheading);
+    printf("\nLength of all roads in connected graph: %lf\n", originalGraphLength);
+    printf("Deadheading for dijkstra's DCPP in meters: %f\n", deadheading);
     printf("Took %lu microseconds with Dijkstras\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
 
     FreeGraph(AStarEuler);

@@ -92,3 +92,13 @@ target_link_libraries(test_random_paths_compare PRIVATE
         graph
         pathAlgorithms
 )
+
+add_executable(test_AAL
+        test_DCPP_AAL.c
+)
+
+target_link_libraries(test_AAL PRIVATE
+        csv_importer
+        graph
+        pathAlgorithms
+)

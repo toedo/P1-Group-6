@@ -1217,17 +1217,11 @@ Path* Hierholzer(Graph* graph) {
     return retPath;
 }
 
-double CalculateDeadheading(const Graph* original, const Graph* strongEulerian) {
-    double originalDistance = 0;
-    for (int i = 0; i < original->edgeCount; i++) {
-        originalDistance += original->edges[i].lengthM;
+double CalculateGraphLength(const Graph* graph) {
+    double length = 0;
+    for (int i = 0; i < graph->edgeCount; i++) {
+        length += graph->edges[i].lengthM;
     }
-    double strongDistance = 0;
-    for (int i = 0; i < strongEulerian->edgeCount; i++) {
-        strongDistance += strongEulerian->edges[i].lengthM;
-    }
-    const double deadheadingDistance = strongDistance-originalDistance;
-
-    return deadheadingDistance;
+    return length;
 }
 
