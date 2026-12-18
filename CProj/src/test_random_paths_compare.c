@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
 
     //Selecting random start nodes and random endnodes
     const int randomStartNodeCount = 10;
-    const int randomEndNodeCount = 10;
+    const int randomEndNodeCount = 100;
     if (randomStartNodeCount < 1 && randomEndNodeCount < 1) {
         printf("Number of randomly selected test end nodes and start nodes must be at least 1 each\n");
         exit(EXIT_FAILURE);
@@ -110,6 +110,8 @@ int main(int argc, char *argv[]) {
     }
     gettimeofday(&stop, NULL);
     printf("Took %lu microseconds for randoms with Dijkstra\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
+
+
 
     free(startNodes);
     free(endNodes);
