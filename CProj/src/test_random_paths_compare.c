@@ -74,18 +74,19 @@ int main(int argc, char *argv[]) {
     //
     // A* randoms
     //
-    //Starting time measurement
     gettimeofday(&start, NULL);
     for (int i = 0; i < randomStartNodeCount; i++) {
         Node* randStart = &startNodes[i];
         for (int j = 0; j < randomEndNodeCount; j++) {
             Node* randEnd = &endNodes[j];
-            Path* temp = Dijkstra(randStart, randEnd, aalLSCC);
-            double length = CalculatePathLength(temp);
-            printf("Random path length: %lf", length);
+
+            Path* temp = AStar(randStart, randEnd, aalLSCC);
+
+            //double length = CalculatePathLength(temp);
+            //printf("Random path length: %lf", length);
             free(temp);
         }
-        printf("\n");
+        //printf("\n");
     }
     gettimeofday(&stop, NULL);
     printf("Took %lu microseconds for randoms with A*\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
@@ -93,24 +94,22 @@ int main(int argc, char *argv[]) {
     //
     // Dijkstras randoms
     //
-    //Starting time measurement
     gettimeofday(&start, NULL);
     for (int i = 0; i < randomStartNodeCount; i++) {
         Node* randStart = &startNodes[i];
         for (int j = 0; j < randomEndNodeCount; j++) {
             Node* randEnd = &endNodes[j];
+
             Path* temp = Dijkstra(randStart, randEnd, aalLSCC);
-            double length = CalculatePathLength(temp);
-            printf("Random path length: %lf |", length);
+
+            //double length = CalculatePathLength(temp);
+            //printf("Random path length: %lf |", length);
             free(temp);
         }
-        printf("\n");
+        //printf("\n");
     }
-    //Ending time measurement
     gettimeofday(&stop, NULL);
     printf("Took %lu microseconds for randoms with Dijkstra\n", (stop.tv_sec - start.tv_sec) * 1000000 + stop.tv_usec - start.tv_usec);
-
-
 
     free(startNodes);
     free(endNodes);
